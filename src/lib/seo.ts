@@ -1,0 +1,60 @@
+import type { Metadata } from 'next';
+import { site } from '@/lib/site';
+
+export function pageMetadata({ title, description, path, image = '/images/living.webp', absolute = false }: {
+  title: string; description: string; path: string; image?: string; absolute?: boolean;
+}): Metadata {
+  const socialTitle = absolute ? title : `${title} | ${site.name}`;
+  return {
+    title: absolute ? { absolute: title } : title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: 'website', locale: 'en_NG', siteName: site.name,
+      title: socialTitle, description, url: path,
+      images: [{ url: image, alt: title }],
+    },
+    twitter: { card: 'summary_large_image', title: socialTitle, description, images: [image] },
+  };
+}
+
+export const homeMetadata = pageMetadata({
+  title: 'Furniture Store in Abuja, Nigeria | Billz & Bucks Interiors',
+  description: 'Discover sofas, bedroom sets, dining tables and contemporary furniture at Billz & Bucks Interiors in Wuse 2, Abuja, Nigeria. Browse collections and enquire on WhatsApp.',
+  path: '/', absolute: true,
+});
+
+export const businessId = `${site.url}/#furniture-store`;
+export const businessSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FurnitureStore',
+  '@id': businessId,
+  name: site.name,
+  url: site.url,
+  telephone: '+2348101168366',
+  description: 'Furniture showroom in Wuse 2, Abuja, Nigeria, featuring living room, bedroom and dining furniture.',
+  logo: `${site.url}/images/logo.webp`,
+  image: ['living.webp', 'bedroom.webp', 'dining-light.webp'].map(name => `${site.url}/images/${name}`),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.streetAddress, addressLocality: site.locality,
+    addressRegion: site.region, postalCode: site.postalCode, addressCountry: site.country,
+  },
+  sameAs: [site.instagram, site.facebook],
+};
+
+export const websiteSchema = {
+  '@context': 'https://schema.org', '@type': 'WebSite',
+  '@id': `${site.url}/#website`, name: site.name, url: site.url,
+  inLanguage: 'en-NG', publisher: { '@id': businessId },
+};
+
+export function breadcrumbSchema(items: readonly { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem', position: index + 1, name: item.name,
+      item: new URL(item.path, site.url).href,
+    })),
+  };
+}

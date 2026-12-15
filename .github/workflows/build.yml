@@ -5,14 +5,11 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
   group: website-checks-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +30,9 @@ jobs:
         run: npm run typecheck
       - name: Build production website
         run: npm run build
+      - name: Verify HTTP routes and SEO
+        run: |
+          npm run start -- --hostname 127.0.0.1 > /tmp/billz-next.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true; cat /tmp/billz-next.log' EXIT
+          node scripts/smoke.mjs
