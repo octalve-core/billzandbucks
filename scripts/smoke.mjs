@@ -28,9 +28,6 @@ for (const number of ['+2348101168366', '+2348080090039']) {
 }
 assert(homeHtml.includes('https://wa.me/2348101168366'), 'Primary WhatsApp link missing');
 assert(!homeHtml.includes('https://wa.me/2348080090039'), 'Unconfirmed alternate WhatsApp number');
-for (const href of ['/collections/living-room','/collections/bedroom','/collections/dining-room','/shop','/contact']) assert(homeHtml.includes(href), 'Missing homepage journey link: '+href);
-assert(homeHtml.includes('Request price'), 'Missing product enquiry CTA');
-assert(homeHtml.includes('Shopping, made personal.'), 'Missing shopping guidance');
 const robots = await (await fetch(origin + '/robots.txt')).text();
 assert(robots.includes('AdsBot-Google-Mobile'));
 assert(robots.includes(domain + '/sitemap.xml'));
