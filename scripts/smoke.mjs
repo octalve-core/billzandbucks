@@ -19,6 +19,15 @@ for (const path of pages) {
   assert.equal(res.headers.get('x-frame-options'), 'DENY');
   if (path === '/') assert(html.includes('FurnitureStore'), 'Missing local business schema');
 }
+const contactHtml = await (await fetch(origin + '/contact')).text();
+const homeHtml = await (await fetch(origin + '/')).text();
+for (const number of ['+2348101168366', '+2348080090039']) {
+  assert(contactHtml.includes('tel:' + number), 'Missing contact telephone: ' + number);
+  assert(homeHtml.includes('tel:' + number), 'Missing shared telephone: ' + number);
+  assert(homeHtml.includes('"telephone":"' + number + '"'), 'Missing telephone schema: ' + number);
+}
+assert(homeHtml.includes('https://wa.me/2348101168366'), 'Primary WhatsApp link missing');
+assert(!homeHtml.includes('https://wa.me/2348080090039'), 'Unconfirmed alternate WhatsApp number');
 const robots = await (await fetch(origin + '/robots.txt')).text();
 assert(robots.includes('AdsBot-Google-Mobile'));
 assert(robots.includes(domain + '/sitemap.xml'));
