@@ -1,0 +1,3 @@
+import Image from 'next/image';
+import Link from 'next/link';
+export default function PageBanner({ title, image = '/images/living.webp' }: { title: string; image?: string }) { return <section className="relative isolate overflow-hidden bg-panel"><Image src={image} alt="" fill sizes="100vw" className="-z-20 object-cover object-[center_65%]"/><div className="absolute inset-0 -z-10 bg-black/65"/><div className="mx-auto max-w-[1440px] px-5 py-16 sm:px-10 lg:px-16 lg:py-24"><p className="mb-3 text-xs font-semibold tracking-[.16em] text-gold"><Link href="/" className="hover:underline">HOME</Link> <span aria-hidden="true"> / </span> {title.toUpperCase()}</p><h1 className="font-display text-4xl leading-tight tracking-tight text-white sm:text-6xl">{title}</h1></div></section>; }

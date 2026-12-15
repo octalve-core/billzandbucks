@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #10100f;
+  --color-panel: #1b1a18;
+  --color-gold: #c5a779;
+  --color-taupe: #88715b;
+  --color-ivory: #f4f0e9;
+  --color-muted: #b8b4ad;
+  --font-sans: Arial, Helvetica, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+}

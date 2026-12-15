@@ -1,0 +1,16 @@
+export const site = {
+  name: 'Billz & Bucks Interiors',
+  url: 'https://billznbucks.com',
+  phone: '+234 810 116 8366',
+  whatsapp: '2348101168366',
+  address: 'Drip Mall, No. 73 Aminu Kano Crescent, Wuse 2, Abuja, Nigeria 900108',
+  instagram: 'https://www.instagram.com/billz_and_bucks_interiors/',
+  facebook: 'https://web.facebook.com/billznbucks/',
+} as const;
+const discountPercent = 25;
+export const promotion = { enabled: true, percent: discountPercent, id: 'dec-2026-25', label: `${discountPercent}% OFF ALL PRODUCTS`, title: 'Make room for something beautiful.' } as const;
+export const navigation = [
+  { label: 'Home', href: '/' }, { label: 'About us', href: '/about' }, { label: 'Collections', href: '/collections' }, { label: 'Shop', href: '/shop' }, { label: 'Contact', href: '/contact' },
+] as const;
+export const whatsappLink = (message = 'Hello Billz & Bucks Interiors, I would like to enquire about your furniture.') => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+export const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;
