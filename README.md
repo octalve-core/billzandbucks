@@ -32,3 +32,7 @@ The live routes /robots.txt and /sitemap.xml are generated automatically. Google
 Confirm the 25% promotion, product images, descriptive catalogue names, prices/availability with the business, and test the WhatsApp destination. Check mobile navigation, promotion, catalogue, links, contact and actual deployed URL. Confirm privacy/consent requirements before installing GA4, Google Ads or Meta Pixel and revise the privacy notice; none of these trackers are installed yet. Change promotion settings in src/lib/site.ts. Google Search Console and advertising-account verification need owner access.
 
 CI runs TypeScript, production build and HTTP smoke checks. The Actions tab is the source of build status.
+
+## Advertising and customer journey
+
+See [docs/marketing-journey.md](docs/marketing-journey.md). Homepage hero is manual, responsive and uses uncropped furniture images. The offer reminder appears only on the homepage after eight seconds and scrolling; it is nonmodal and session-limited. No advertising trackers or lead database have been added.

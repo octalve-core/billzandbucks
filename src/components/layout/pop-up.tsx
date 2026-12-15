@@ -1,20 +1,34 @@
 "use client";
-import { useEffect, useRef } from 'react';
+
+import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import Link from 'next/link';
 import { X, ArrowRight } from 'lucide-react';
 import { promotion } from '@/lib/site';
+
 export default function PromotionPopup() {
-  const ref = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname();
+  const [visible,setVisible] = useState(false);
   useEffect(() => {
-    if (!promotion.enabled) return;
+    if (!promotion.enabled || pathname !== '/') return;
     const key = `bb-promo-${promotion.id}`;
-    try { if (sessionStorage.getItem(key)) return; } catch { /* storage can be unavailable */ }
-    const timer = window.setTimeout(() => { const dialog = ref.current; if (!dialog || dialog.open) return; dialog.showModal(); try { sessionStorage.setItem(key, 'shown'); } catch { /* continue without storage */ } }, 1400);
-    return () => window.clearTimeout(timer);
-  }, []);
-  if (!promotion.enabled) return null;
-  return <dialog ref={ref} aria-labelledby="promo-title" onClick={e => { if (e.target === e.currentTarget) ref.current?.close(); }} className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%_-_32px)] max-w-[510px] overflow-y-auto rounded-xl bg-ivory p-0 text-ink shadow-2xl backdrop:bg-black/75">
-    <div className="relative"><div className="relative aspect-[16/9]"><Image src="/images/living.webp" alt="Contemporary living room collection" fill sizes="(max-width: 540px) 95vw, 510px" className="object-cover object-bottom"/></div><button type="button" autoFocus aria-label="Close promotion" onClick={() => ref.current?.close()} className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-white text-ink shadow-md hover:bg-gold"><X size={20}/></button><div className="px-6 py-7 text-center sm:px-10 sm:py-9"><p className="text-[11px] font-bold tracking-[.18em] text-[#795b35]">EXCLUSIVE OFFER</p><p className="mt-2 font-display text-5xl leading-none sm:text-6xl">{promotion.percent}% OFF</p><h2 id="promo-title" className="mt-3 text-xl font-semibold">All products</h2><p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-neutral-600">{promotion.title} Discover a more refined way to live.</p><Link href="/shop" onClick={() => ref.current?.close()} className="mt-6 inline-flex items-center gap-3 bg-ink px-7 py-3.5 text-sm font-bold text-gold hover:bg-neutral-800">Shop the offer <ArrowRight size={16}/></Link><button type="button" onClick={() => ref.current?.close()} className="mx-auto mt-4 block p-2 text-xs text-neutral-600 underline underline-offset-4">Continue browsing</button></div></div>
-  </dialog>;
+    try { if(sessionStorage.getItem(key))return; } catch {}
+    let elapsed=false, shown=false;
+    const show = () => {
+      if(shown || !elapsed || window.scrollY < 180) return;
+      shown=true; setVisible(true);
+      try { sessionStorage.setItem(key,'shown'); } catch {}
+      window.removeEventListener('scroll',show);
+    };
+    const timer=window.setTimeout(()=>{elapsed=true;show();},8000);
+    window.addEventListener('scroll',show,{passive:true});
+    return ()=>{window.clearTimeout(timer);window.removeEventListener('scroll',show);};
+  },[pathname]);
+
+  if(!promotion.enabled || pathname!=='/' || !visible)return null;
+  return <aside aria-label="Current furniture offer" className="fixed bottom-5 left-3 z-40 w-[min(300px,calc(100vw-86px))] overflow-hidden rounded-lg border border-gold/35 bg-ink text-ivory shadow-2xl sm:bottom-7 sm:left-7 sm:w-[350px]">
+    <div className="flex items-center gap-3 p-3 pr-9"><Image src="/images/living.webp" alt="" width={88} height={60} sizes="88px" className="h-[60px] w-[78px] shrink-0 rounded-sm object-cover sm:w-[88px]"/><div className="min-w-0"><p className="font-display text-xl leading-tight text-gold">{promotion.percent}% off</p><p className="mt-1 text-xs leading-5 text-ivory">All furniture collections</p><Link href="/shop" onClick={()=>setVisible(false)} className="mt-1 inline-flex min-h-9 items-center gap-2 text-xs font-semibold text-gold hover:underline focus-visible:outline-2 focus-visible:outline-gold">Explore offer <ArrowRight size={14} aria-hidden="true"/></Link></div></div>
+    <button type="button" aria-label="Dismiss offer" onClick={()=>setVisible(false)} className="absolute right-1 top-1 flex size-9 items-center justify-center rounded-full text-muted hover:text-white focus-visible:outline-2 focus-visible:outline-gold"><X size={17} aria-hidden="true"/></button>
+  </aside>;
 }
