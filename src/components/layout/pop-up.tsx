@@ -23,7 +23,7 @@ export default function PromotionPopup() {
     };
     const timer=window.setTimeout(()=>{elapsed=true;show();},8000);
     window.addEventListener('scroll',show,{passive:true});
-    return ()=>{window.clearTimeout(timer);window.removeEventListener('scroll',show);};
+    return ()=>{window.clearTimeout(timer);window.removeEventListener('scroll',show);setVisible(false);};
   },[pathname]);
 
   if(!promotion.enabled || pathname!=='/' || !visible)return null;
