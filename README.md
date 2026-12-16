@@ -4,7 +4,7 @@ Next.js App Router, strict TypeScript, Tailwind CSS v4. Public interior catalogu
 
 ## Development
 
-Node.js 22 recommended. Run `npm install`, `npm run typecheck`, `npm run build`, then `npm run dev` for development. Commit a validated package-lock.json when available.
+Node.js 22 recommended. Run `npm ci`, `npm run typecheck`, `npm run build`, then `npm run dev` for development. Commit the lockfile with intentional dependency updates. CI rejects high or critical npm audit findings.
 
 ## Source architecture
 
@@ -23,7 +23,7 @@ Only files intended for public use belong in public/. App Router exposes page an
 
 ## Deployment and SEO
 
-Import octalve-core/billzandbucks into Vercel with root ./, Next.js preset, Node 22 and production branch main. Public browsing can work without environment variables; the management portal requires DATABASE_URL and ADMIN_PASSWORD_HASH. Configure billznbucks.com and redirect the www hostname to the canonical host. Preserve existing mail DNS records. Confirm HTTPS (Vercel handles transport security). Preserve public routes during redesigns.
+Import octalve-core/billzandbucks into Vercel with root ./, Next.js preset, Node 22 and production branch main. Public browsing can work without environment variables; the management portal requires DATABASE_URL and ADMIN_PASSWORD_HASH. The canonical production origin is https://www.billzandbucksinteriors.com. Attach any owned legacy domain and the non-www hostname to the Vercel project with permanent redirects to the canonical origin. Preserve existing mail DNS records. Confirm HTTPS (Vercel handles transport security). Preserve public routes during redesigns.
 
 The live routes /robots.txt and /sitemap.xml are generated automatically. Googlebot and Google AdsBot can access the public landing pages and render assets. Submit https://www.billzandbucksinteriors.com/sitemap.xml after verifying ownership in Google Search Console. Verify FurnitureStore, WebSite and BreadcrumbList structured data with Google Rich Results Test; verify the actual business listing separately in Google Business Profile. Keep the public name, address and phone consistent. Do not add unverified reviews, stock, prices, hours or service areas to structured data.
 
