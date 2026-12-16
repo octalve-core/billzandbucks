@@ -21,7 +21,7 @@ export const telephoneLink = (number: (typeof phoneContacts)[number]['number']) 
 const discountPercent = 25;
 export const promotion = { enabled: true, percent: discountPercent, id: 'dec-2026-25', label: `${discountPercent}% OFF ALL PRODUCTS`, title: 'Make room for something beautiful.' } as const;
 export const navigation = [
-  { label: 'Home', href: '/' }, { label: 'About us', href: '/about' }, { label: 'Collections', href: '/collections' }, { label: 'Shop', href: '/shop' }, { label: 'Contact', href: '/contact' },
+  { label: 'Home', href: '/' }, { label: 'About us', href: '/about' }, { label: 'Collections', href: '/collections' }, { label: 'Shop', href: '/shop' }, { label: 'Catalog', href: '/catalog' }, { label: 'Contact', href: '/contact' },
 ] as const;
 export const whatsappLink = (message = 'Hello Billz & Bucks Interiors, I would like to enquire about your furniture.') => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 export const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;

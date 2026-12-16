@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:3000';
 const domain = 'https://billznbucks.com';
-const pages = ['/', '/about', '/collections', '/shop', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
+const pages = ['/', '/about', '/collections', '/shop', '/catalog', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
 let ready = false;
 for (let i = 0; i < 60; i++) {
   try { if ((await fetch(origin)).ok) { ready = true; break; } } catch {}
@@ -34,6 +34,12 @@ assert((admin.headers.get('location')??'').includes('/admin/login'));
 const login=await fetch(origin+'/admin/login');assert.equal(login.status,200);assert((await login.text()).includes('Staff sign in'));
 assert.equal((await fetch(origin+'/products/unknown-product')).status,404);
 assert.equal((await fetch(origin+'/enquire')).status,200);
+const catalog=await (await fetch(origin+'/catalog')).text();
+for(const id of ['DTzyvddDe3p','DTm_HcDjYD8','DgM55tTNlWy']){assert(catalog.includes('id="reel-'+id+'"'),'Missing video '+id);assert(catalog.includes('https://www.instagram.com/reel/'+id+'/'),'Missing fallback link '+id);}
+assert.equal((catalog.match(/id="reel-DTm_HcDjYD8"/g)||[]).length,1,'Duplicate Reel');
+assert(!catalog.includes('<iframe'),'Video should load only on interaction');
+assert(catalog.includes('lg:grid-cols-4'),'Four-column desktop gallery');
+assert(homeHtml.includes('href="/catalog"'),'Missing catalogue navigation');
 const robots = await (await fetch(origin + '/robots.txt')).text();
 assert(robots.includes('AdsBot-Google-Mobile'));
 assert(robots.includes(domain + '/sitemap.xml'));

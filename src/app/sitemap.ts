@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: url('/about') },
     { url: url('/collections'), images: imageUrls(collections.map(c => c.image)) },
     { url: url('/shop'), images: imageUrls(products.map(p => p.image)) },
+    { url: url('/catalog') },
     { url: url('/contact') },
     { url: url('/privacy') },
     ...products.map(p=>({url:url(`/products/${p.id}`),images:imageUrls([p.image,...(p.gallery??[])])})),
