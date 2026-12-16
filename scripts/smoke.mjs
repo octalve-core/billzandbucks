@@ -39,6 +39,12 @@ for (const number of ['+2348101168366', '+2348080090039']) {
   assert(homeHtml.includes('"telephone":"' + number + '"'), 'Missing telephone schema: ' + number);
 }
 assert(homeHtml.includes('https://wa.me/2348101168366'), 'Primary WhatsApp link missing');
+for(const html of [homeHtml,contactHtml]){
+ const floating=html.match(/<a\b[^>]*data-floating-whatsapp[^>]*>[\s\S]*?<\/a>/)?.[0];
+ assert(floating&&floating.includes('https://wa.me/2348101168366'),'Floating WhatsApp link missing');
+ assert(floating.includes('data-chat-offer-badge')&&floating.includes('1</span> offer'),'Active offer indicator missing');
+ assert(floating.includes('motion-safe:animate-ping')&&floating.includes('animation-iteration-count:3'),'Attention animation must be finite and respect reduced motion');
+}
 assert(!homeHtml.includes('https://wa.me/2348080090039'), 'Unconfirmed alternate WhatsApp number');
 // Use real section tags, not repeated heading text in navigation or RSC payloads.
 const sectionPosition=(marker)=>homeHtml.search(new RegExp('<section\\b[^>]*\\s'+marker+'(?:="[^"]*")?(?=\\s|>)'));
