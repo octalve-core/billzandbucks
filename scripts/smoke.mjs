@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:3000';
 const domain = 'https://billznbucks.com';
-const pages = ['/', '/about', '/collections', '/shop', '/catalog', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
+const pages = ['/', '/about', '/collections', '/shop', '/catalog', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards', '/collections/tv-consoles', '/collections/lighting', '/collections/mirrors', '/collections/wall-art', '/collections/decor-accessories', '/collections/interior-finishes','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
 let ready = false;
 for (let i = 0; i < 60; i++) {
   try { if ((await fetch(origin)).ok) { ready = true; break; } } catch {}
@@ -17,7 +17,7 @@ for (const path of pages) {
   assert(html.includes('og:title'), 'Missing OG title: ' + path);
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(res.headers.get('x-frame-options'), 'DENY');
-  if (path === '/') assert(html.includes('FurnitureStore'), 'Missing local business schema');
+  if (path === '/') assert(html.includes('FurnitureStore')&&html.includes('HomeGoodsStore'), 'Missing local business schema');
 }
 const contactHtml = await (await fetch(origin + '/contact')).text();
 const homeHtml = await (await fetch(origin + '/')).text();
@@ -81,5 +81,7 @@ for (const path of ['/src/lib/site.ts', '/src/app/page.tsx', '/app/page.tsx', '/
   const res = await fetch(origin + path);
   assert.equal(res.status, 404, 'Unexpected source or route exposure: ' + path);
 }
-for (const path of ['/images/logo.webp', '/images/living.webp']) assert.equal((await fetch(origin + path)).status, 200);
+assert(homeHtml.includes('BILLZ &amp; BUCKS INTERIORS') || homeHtml.includes('BILLZ & BUCKS INTERIORS'), 'Correct brand name missing');
+assert(homeHtml.includes('logo-corrected.webp'),'Corrected logo missing');
+for (const path of ['/images/logo.webp', '/images/logo-corrected.webp', '/images/brand-icon.webp', '/icon.png', '/images/living.webp']) assert.equal((await fetch(origin + path)).status, 200);
 console.log('HTTP smoke checks passed: public pages, SEO, images, headers, and invalid/source URLs.');

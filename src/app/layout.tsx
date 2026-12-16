@@ -6,7 +6,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: 'Furniture Store in Abuja, Nigeria | Billz & Bucks Interiors', template: '%s | Billz & Bucks Interiors' },
+  title: { default: 'Furniture & Home Interiors in Abuja, Nigeria | BILLZ & BUCKS INTERIORS', template: `%s | ${site.name}` },
   description: homeMetadata.description,
   applicationName: site.name,
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 } },

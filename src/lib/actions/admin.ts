@@ -5,10 +5,11 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { put } from '@vercel/blob';
 import { randomUUID } from 'node:crypto';
+import { categorySlugs } from '@/lib/catalogue';
 const val=(f:FormData,k:string,max=200)=>String(f.get(k)??'').trim().slice(0,max);
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const cats=['living-room','bedroom','dining-room','sideboards'];
+const cats: readonly string[]=categorySlugs;
 const price=(v:string)=>{if(!/^\d{1,9}(?:\.\d{1,2})?$/.test(v))throw new Error('Invalid price');return Math.round(Number(v)*100)};
 const imageAllowed=(v:string)=> /^\/images\/[a-zA-Z0-9/_-]+\.(webp|png|jpg|jpeg)$/.test(v)||/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/[a-zA-Z0-9/_-]+\.(webp|png|jpg|jpeg)$/.test(v);
 function fail(section:string):never{redirect('/admin?section='+section+'&error=1')}

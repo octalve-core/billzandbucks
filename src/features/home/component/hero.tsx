@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 const slides = [
-  { label: 'THE LIVING COLLECTION', title: 'Exceptional spaces. Timeless living.', copy: 'Discover furniture that brings elegance, comfort and character to the way you live.', image: '/images/living.webp', alt: 'Contemporary living room with cream sofas and warm timber details', href: '/collections/living-room' },
+  { label: 'THE LIVING COLLECTION', title: 'Exceptional spaces. Timeless living.', copy: 'Discover furniture, décor and finishing touches that bring elegance and character to your home.', image: '/images/living.webp', alt: 'Contemporary living room with cream sofas and warm timber details', href: '/collections/living-room' },
   { label: 'THE BEDROOM COLLECTION', title: 'A quieter kind of luxury.', copy: 'Thoughtfully composed furniture for the most personal space in your home.', image: '/images/bedroom.webp', alt: 'Neutral bedroom with upholstered bed and coordinating furniture', href: '/collections/bedroom' },
   { label: 'THE DINING COLLECTION', title: 'Make every gathering special.', copy: 'Discover beautifully considered dining furniture for everyday moments and occasions.', image: '/images/dining-light.webp', alt: 'Elegant dining room with upholstered chairs and a pale dining table', href: '/collections/dining-room' },
 ] as const;
@@ -12,7 +12,7 @@ export default function Hero() {
   const [index, setIndex] = useState(0);
   const slide = slides[index];
   const change = (delta: number) => setIndex(i => (i + delta + slides.length) % slides.length);
-  return <section aria-label="Featured furniture collections" aria-roledescription="carousel" className="relative isolate overflow-hidden bg-[#211e1a]">
+  return <section aria-label="Featured interior collections" aria-roledescription="carousel" className="relative isolate overflow-hidden bg-[#211e1a]">
     <div className="relative mx-auto max-w-[1920px] lg:min-h-[min(660px,56vw)]">
       <div className="relative aspect-[1600/1062] w-full lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[79%]">
         <Image key={slide.image} src={slide.image} alt={slide.alt} fill sizes="(min-width: 1024px) 79vw, 100vw" preload={index === 0} className="object-contain object-right-bottom lg:object-right"/>

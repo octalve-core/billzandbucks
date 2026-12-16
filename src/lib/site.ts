@@ -1,5 +1,5 @@
 export const site = {
-  name: 'Billz & Bucks Interiors',
+  name: 'BILLZ & BUCKS INTERIORS',
   url: 'https://billznbucks.com',
   phone: '+234 810 116 8366',
   alternatePhone: '+234 808 009 0039',
@@ -23,5 +23,5 @@ export const promotion = { enabled: true, percent: discountPercent, id: 'dec-202
 export const navigation = [
   { label: 'Home', href: '/' }, { label: 'About us', href: '/about' }, { label: 'Collections', href: '/collections' }, { label: 'Shop', href: '/shop' }, { label: 'Catalog', href: '/catalog' }, { label: 'Contact', href: '/contact' },
 ] as const;
-export const whatsappLink = (message = 'Hello Billz & Bucks Interiors, I would like to enquire about your furniture.') => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
+export const whatsappLink = (message = 'Hello Billz & Bucks Interiors, I would like to enquire about your interior products.') => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
 export const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;

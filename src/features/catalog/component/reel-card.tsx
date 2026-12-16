@@ -10,7 +10,7 @@ export default function ReelCard({reel}:{reel:CatalogueReel}){
  const [feedback,setFeedback]=useState('');
  const [revision,setRevision]=useState(0);
  const shareUrl=site.url+'/catalog#reel-'+reel.id;
- const enquiry=whatsappLink(`Hello Billz & Bucks Interiors, please share the price and availability of furniture in this post: ${reel.url}${promotion.enabled?' I am interested in the '+promotion.percent+'% offer.':''}`);
+ const enquiry=whatsappLink(`Hello BILLZ & BUCKS INTERIORS, please share the price and availability of products in this post: ${reel.url}${promotion.enabled?' I am interested in the '+promotion.percent+'% offer.':''}`);
  async function share(){
    try{
      if(navigator.share){await navigator.share({title:site.name+' — '+reel.title,url:shareUrl});return;}

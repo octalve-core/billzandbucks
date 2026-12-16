@@ -19,15 +19,15 @@ export function pageMetadata({ title, description, path, image = '/images/living
 }
 
 export const homeMetadata = pageMetadata({
-  title: 'Furniture Store in Abuja, Nigeria | Billz & Bucks Interiors',
-  description: 'Discover sofas, bedroom sets, dining tables and contemporary furniture at Billz & Bucks Interiors in Wuse 2, Abuja, Nigeria. Browse collections and enquire on WhatsApp.',
+  title: 'Furniture & Home Interiors in Abuja, Nigeria | BILLZ & BUCKS INTERIORS',
+  description: 'Shop sofas, bed frames, dining tables, TV consoles, chandeliers, lighting, mirrors, wall art, flowers and home décor at BILLZ & BUCKS INTERIORS in Wuse 2, Abuja, Nigeria.',
   path: '/', absolute: true,
 });
 
 export const businessId = `${site.url}/#furniture-store`;
 export const businessSchema = {
   '@context': 'https://schema.org',
-  '@type': 'FurnitureStore',
+  '@type': ['FurnitureStore', 'HomeGoodsStore'],
   '@id': businessId,
   name: site.name,
   url: site.url,
@@ -35,8 +35,8 @@ export const businessSchema = {
   contactPoint: phoneContacts.map(contact => ({
     '@type': 'ContactPoint', telephone: contact.number, contactType: 'sales',
   })),
-  description: 'Furniture showroom in Wuse 2, Abuja, Nigeria, featuring living room, bedroom and dining furniture.',
-  logo: `${site.url}/images/logo.webp`,
+  description: 'Furniture and home interiors showroom in Wuse 2, Abuja, Nigeria, offering sofas, beds, dining tables, TV consoles, lighting, mirrors, frames, decorative flowers, home accessories and decorating materials.',
+  logo: `${site.url}/images/logo-corrected.webp`,
   image: ['living.webp', 'bedroom.webp', 'dining-light.webp'].map(name => `${site.url}/images/${name}`),
   address: {
     '@type': 'PostalAddress',

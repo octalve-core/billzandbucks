@@ -1,11 +1,18 @@
-export type CategorySlug = 'living-room' | 'bedroom' | 'dining-room' | 'sideboards';
-export type Collection = { slug: CategorySlug; name: string; description: string; image: string; alt: string };
+export const categorySlugs = ["living-room","bedroom","dining-room","sideboards","tv-consoles","lighting","mirrors","wall-art","decor-accessories","interior-finishes"] as const;
+export type CategorySlug = typeof categorySlugs[number];
+export type Collection = { slug: CategorySlug; name: string; description: string; image: string; alt: string; icon?: 'tv' | 'light' | 'mirror' | 'frame' | 'flower' | 'house'; keywords?: string };
 export type Product = { id: string; category: CategorySlug; name: string; image: string; alt: string; description: string; gallery?: string[]; specifications?: Record<string,string>; priceKobo?: number | null; featured?: boolean };
 export const collections: readonly Collection[] = [
-  { slug: 'living-room', name: 'Living room', description: 'Create a welcoming space with refined seating, soft textures and timeless silhouettes.', image: '/images/living.webp', alt: 'Cream sofas with warm timber accents in a contemporary living room' },
-  { slug: 'bedroom', name: 'Bedroom', description: 'Find calm in thoughtfully coordinated bedroom furniture and understated details.', image: '/images/bedroom.webp', alt: 'Neutral upholstered bed with matching bedside furniture and dresser' },
+  { slug: 'living-room', name: 'Living room & sofas', description: 'Create a welcoming space with refined seating, soft textures and timeless silhouettes.', image: '/images/living.webp', alt: 'Cream sofas with warm timber accents in a contemporary living room' },
+  { slug: 'bedroom', name: 'Bedroom & bed frames', description: 'Find calm in thoughtfully coordinated bedroom furniture and understated details.', image: '/images/bedroom.webp', alt: 'Neutral upholstered bed with matching bedside furniture and dresser' },
   { slug: 'dining-room', name: 'Dining room', description: 'Bring people together around beautifully considered tables and comfortable seating.', image: '/images/dining-light.webp', alt: 'Light dining table, upholstered chairs and a matching sideboard' },
-  { slug: 'sideboards', name: 'Sideboards & consoles', description: 'Complete your interior with elegant storage and statement furniture.', image: '/images/dining-dark.webp', alt: 'Dark contemporary dining room with a brown sideboard and pendant lighting' },
+  { slug: 'sideboards', name: 'Sideboards & storage', description: 'Complete your interior with elegant sideboards, cabinets and statement storage.', image: '/images/dining-dark.webp', alt: 'Dark contemporary dining room with a brown sideboard and pendant lighting' },
+  {"slug":"tv-consoles","name":"TV consoles & media units","description":"Entertainment units, TV stands and media storage for beautifully organised living spaces.","image":"/images/living.webp","alt":"Contemporary living room with neutral seating","icon":"tv","keywords":"TV stands, entertainment units, media consoles"},
+  {"slug":"lighting","name":"Lighting & chandeliers","description":"Statement chandeliers, pendant lights and decorative lighting to set the mood.","image":"/images/dining-dark.webp","alt":"Dining room with pendant lighting","icon":"light","keywords":"chandeliers, lighting, lamps, pendant lights"},
+  {"slug":"mirrors","name":"Mirrors","description":"Decorative and statement mirrors to bring depth, light and character into your home.","image":"/images/bedroom.webp","alt":"Coordinated bedroom interior","icon":"mirror","keywords":"decorative mirrors, wall mirrors"},
+  {"slug":"wall-art","name":"Wall art & frames","description":"Artwork, picture frames and decorative wall accents for a personal finishing touch.","image":"/images/dining-light.webp","alt":"Contemporary dining room interior","icon":"frame","keywords":"wall art, pictures, frames, artwork"},
+  {"slug":"decor-accessories","name":"Flowers & home décor","description":"Decorative flowers, vases, ornaments and accessories to complete your space.","image":"/images/dining-detail.webp","alt":"Detail of a styled dining room","icon":"flower","keywords":"flowers, vases, ornaments, decorations, home decor"},
+  {"slug":"interior-finishes","name":"Decorating materials & home styling","description":"Explore decorative materials, interior finishes and pieces for your home styling project.","image":"/images/living.webp","alt":"Styled contemporary living room","icon":"house","keywords":"decorating materials, home modelling, home remodeling, interior finishes, styling"},
 ];
 // Launch catalogue: descriptive display names, no invented prices, SKU or stock claims.
 export const products: readonly Product[] = [

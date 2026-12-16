@@ -34,7 +34,7 @@ export default function Header() {
   return <header ref={header} className="sticky top-0 z-40 border-b border-white/10 bg-ink/98 text-ivory">
     <div className="mx-auto flex h-[76px] max-w-[1536px] items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8 lg:h-[92px] lg:px-10">
       <Link href="/" aria-label={`${site.name} home`} onClick={() => setOpen(false)} className="min-w-0 shrink-0 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">
-        <Image src="/images/logo.webp" alt={site.name} width={1425} height={338} className="h-auto w-[clamp(132px,44vw,175px)] brightness-0 invert sm:w-[230px] lg:w-[210px] xl:w-[242px]" priority/>
+        <Image src="/images/logo-corrected.webp" alt={site.name} width={960} height={226} className="h-auto w-[clamp(132px,44vw,175px)] brightness-0 invert sm:w-[230px] lg:w-[210px] xl:w-[242px]" priority/>
       </Link>
       <nav aria-label="Main navigation" className="hidden items-center gap-5 lg:flex xl:gap-7">{navigation.map(item => <Link key={item.href} href={item.href} aria-current={active(item.href) ? 'page' : undefined} className={`whitespace-nowrap rounded-sm py-3 text-[13px] font-medium transition-colors hover:text-gold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold ${active(item.href) ? 'text-gold' : 'text-ivory'}`}>{item.label}</Link>)}</nav>
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">

@@ -3,7 +3,7 @@ import { Armchair, MapPin, MessageCircle, ArrowUpRight } from 'lucide-react';
 import { whatsappLink } from '@/lib/site';
 
 const items = [
-  { Icon: Armchair, title: 'Find your style', copy: 'Browse furniture by room', href: '/collections' },
+  { Icon: Armchair, title: 'Find your style', copy: 'Explore interiors by collection', href: '/collections' },
   { Icon: MapPin, title: 'Visit our Abuja showroom', copy: 'See the pieces in person', href: '/contact' },
   { Icon: MessageCircle, title: 'Speak with our team', copy: 'Ask about prices and availability', href: whatsappLink() },
 ] as const;

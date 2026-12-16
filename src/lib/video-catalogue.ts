@@ -9,7 +9,7 @@ const links: readonly ReelInput[] = [
   {url:'https://www.instagram.com/p/DQuAGZHjR6v/',title:'Christmas collection'},
   {url:'https://www.instagram.com/p/DTzyvddDe3p/',title:'Christmas collection'},
   {url:'https://www.instagram.com/p/DRUVCNIjQWj/',title:'Christmas collection'},
-  // More furniture.
+  // More interior products.
   'https://www.instagram.com/p/DgFNBCLN_6c/',
   'https://www.instagram.com/p/DeJrj8WNneN/',
   'https://www.instagram.com/p/Dd8qwvTN6H7/',
@@ -35,7 +35,7 @@ export function normalizeReel(input:ReelInput):CatalogueReel|null {
     const match=/^\/(p|reel)\/([A-Za-z0-9_-]{5,32})\/?$/.exec(url.pathname);
     if(!match)return null;
     const [,kind,id]=match;
-    return {id,url:`https://www.instagram.com/${kind}/${id}/`,title:item.title?.trim()||'Furniture showcase',cover:item.cover&&/^\/images\/[A-Za-z0-9/_-]+\.(webp|png|jpg|jpeg)$/.test(item.cover)?item.cover:undefined,video:approvedVideo(item.video)};
+    return {id,url:`https://www.instagram.com/${kind}/${id}/`,title:item.title?.trim()||'Interior showcase',cover:item.cover&&/^\/images\/[A-Za-z0-9/_-]+\.(webp|png|jpg|jpeg)$/.test(item.cover)?item.cover:undefined,video:approvedVideo(item.video)};
   }catch{return null;}
 }
 export const catalogueReels:CatalogueReel[] = [...new Map(links.map(normalizeReel).filter((r):r is CatalogueReel=>r!==null).map(r=>[r.id,r])).values()];
