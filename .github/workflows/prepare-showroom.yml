@@ -1,0 +1,26 @@
+name: Prepare corrected showroom media
+on:
+  push:
+    branches: [fix/showcase-media-grade]
+permissions:
+  contents: write
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Grade original media
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          python3 scripts/grade-showroom.py public/videos/showroom.mp4 public/videos/showroom-graded.mp4
+          ffmpeg -v error -y -i public/videos/showroom-graded.mp4 -frames:v 1 -c:v libwebp -quality 85 public/videos/showroom-graded-poster.webp
+          ffmpeg -v error -i public/videos/showroom-graded.mp4 -f null -
+          ffprobe -v error -show_entries format=duration,size -of json public/videos/showroom-graded.mp4
+      - name: Commit only generated assets to the preparation branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/videos/showroom-graded.mp4 public/videos/showroom-graded-poster.webp
+          git commit -m "Prepare exposure-corrected showroom video"
+          git push origin HEAD:fix/showcase-media-grade
