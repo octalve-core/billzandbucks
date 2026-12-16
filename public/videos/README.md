@@ -1,0 +1,2 @@
+# Homepage video
+Upload showroom.mp4 and showroom-poster.webp into this directory. The homepage video showcase detects these files during the production build. If the video is missing, an existing furniture photograph is displayed without a non-functional play control. The original video is a 480x384 sofa showcase. Use the optimized H.264 MP4 and its matching WebP poster. Keep the filenames exactly as stated, and commit to main. Use a rights-cleared video. For larger media libraries, use dedicated video storage instead of repeatedly committing large files.

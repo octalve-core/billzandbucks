@@ -28,6 +28,14 @@ for (const number of ['+2348101168366', '+2348080090039']) {
 }
 assert(homeHtml.includes('https://wa.me/2348101168366'), 'Primary WhatsApp link missing');
 assert(!homeHtml.includes('https://wa.me/2348080090039'), 'Unconfirmed alternate WhatsApp number');
+assert(homeHtml.includes('data-home-video-showcase'),'Missing homepage video showcase');
+const showcasePosition=homeHtml.indexOf('data-home-video-showcase');
+assert(homeHtml.indexOf('Our collections')<showcasePosition&&showcasePosition<homeHtml.indexOf('Featured furniture'),'Video showcase order');
+if(homeHtml.includes('src="/videos/showroom.mp4"')){
+  const mediaResponse=await fetch(origin+'/videos/showroom.mp4',{method:'HEAD'});
+  assert.equal(mediaResponse.status,200,'Video asset missing');
+  assert((mediaResponse.headers.get('content-type')??'').includes('video/mp4'),'Video content type');
+}
 const admin = await fetch(origin+'/admin',{redirect:'manual'});
 assert([303,307,308].includes(admin.status),'Anonymous admin request must redirect');
 assert((admin.headers.get('location')??'').includes('/admin/login'));
