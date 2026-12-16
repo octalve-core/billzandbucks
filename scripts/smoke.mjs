@@ -37,7 +37,10 @@ assert.equal((await fetch(origin+'/enquire')).status,200);
 const catalog=await (await fetch(origin+'/catalog')).text();
 for(const id of ['DTzyvddDe3p','DTm_HcDjYD8','DgM55tTNlWy']){assert(catalog.includes('id="reel-'+id+'"'),'Missing video '+id);assert(catalog.includes('https://www.instagram.com/reel/'+id+'/'),'Missing fallback link '+id);}
 assert.equal((catalog.match(/id="reel-DTm_HcDjYD8"/g)||[]).length,1,'Duplicate Reel');
-assert(!catalog.includes('<iframe'),'Video should load only on interaction');
+for(const id of ['DTzyvddDe3p','DTm_HcDjYD8','DgM55tTNlWy'])assert(catalog.includes('https://www.instagram.com/reel/'+id+'/embed/'),'Missing Reel embed '+id);
+assert(catalog.includes('data-reel-actions'),'Missing in-card action overlay');
+assert(!catalog.includes('Tap to load Instagram video'),'Old placeholder copy remains');
+assert(!catalog.includes('Only one video is loaded at a time'),'Technical copy remains');
 assert(catalog.includes('lg:grid-cols-4'),'Four-column desktop gallery');
 assert(homeHtml.includes('href="/catalog"'),'Missing catalogue navigation');
 const robots = await (await fetch(origin + '/robots.txt')).text();

@@ -1,2 +1,2 @@
-import PageBanner from '@/components/shared/page-banner';
-export default function Hero(){return <PageBanner title="Video catalogue"/>}
+import { promotion } from '@/lib/site';
+export default function Hero(){return <section className="mx-auto flex max-w-[1600px] flex-wrap items-end justify-between gap-3 px-5 pt-9 pb-6 sm:px-8 lg:px-10 lg:pt-12"><div><h1 className="font-display text-3xl tracking-tight sm:text-4xl">Video catalogue</h1><p className="mt-2 text-sm text-muted">Find your next favourite.</p></div>{promotion.enabled&&<span className="text-sm font-medium text-gold">{promotion.percent}% off all products</span>}</section>}
