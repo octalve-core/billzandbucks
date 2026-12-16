@@ -4,7 +4,7 @@ import { useEffect,useState } from 'react';
 import ReelCard from './reel-card';
 import { catalogueReels } from '@/lib/video-catalogue';
 
-const pageSize=8;
+const pageSize=16;
 export default function Gallery(){
  const [count,setCount]=useState(pageSize);
  useEffect(()=>{

@@ -35,9 +35,19 @@ const login=await fetch(origin+'/admin/login');assert.equal(login.status,200);as
 assert.equal((await fetch(origin+'/products/unknown-product')).status,404);
 assert.equal((await fetch(origin+'/enquire')).status,200);
 const catalog=await (await fetch(origin+'/catalog')).text();
-for(const id of ['DTzyvddDe3p','DTm_HcDjYD8','DgM55tTNlWy']){assert(catalog.includes('id="reel-'+id+'"'),'Missing video '+id);assert(catalog.includes('https://www.instagram.com/reel/'+id+'/'),'Missing fallback link '+id);}
-assert.equal((catalog.match(/id="reel-DTm_HcDjYD8"/g)||[]).length,1,'Duplicate Reel');
-for(const id of ['DTzyvddDe3p','DTm_HcDjYD8','DgM55tTNlWy'])assert(catalog.includes('https://www.instagram.com/reel/'+id+'/embed/'),'Missing Reel embed '+id);
+const catalogueIds=["DTm_HcDjYD8","DREwDdmDWcr","DOQX5argoOr","DQuAGZHjR6v","DTzyvddDe3p","DRUVCNIjQWj","DgFNBCLN_6c","DeJrj8WNneN","Dd8qwvTN6H7","Dft27-yNtBc","DgkEv6Eigu6","DgZtgZCtjkM","DgM55tTNlWy","DRPVs8BDeQj"];
+let previousPosition=-1;
+for(const id of catalogueIds){
+ const marker='id="reel-'+id+'"';
+ const position=catalog.indexOf(marker);
+ assert(position>previousPosition,'Missing or out-of-order catalogue post '+id);
+ previousPosition=position;
+ assert.equal(catalog.split(marker).length-1,1,'Duplicate catalogue post '+id);
+ assert(catalog.includes('https://www.instagram.com/p/'+id+'/'),'Missing original post link '+id);
+ assert(catalog.includes('https://www.instagram.com/p/'+id+'/embed/'),'Missing post embed '+id);
+}
+assert.equal((catalog.match(/id="reel-[A-Za-z0-9_-]+"/g)||[]).length,14,'Expected 14 unique posts');
+assert(catalog.includes('data-reel-replay'),'Missing in-page replay control');
 assert(catalog.includes('data-reel-actions'),'Missing in-card action overlay');
 assert(!catalog.includes('Tap to load Instagram video'),'Old placeholder copy remains');
 assert(!catalog.includes('Only one video is loaded at a time'),'Technical copy remains');
