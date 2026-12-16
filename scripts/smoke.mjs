@@ -89,7 +89,7 @@ for(const path of ['/products/unknown-product','/a-page-that-does-not-exist']){
  assert.equal(missing.status,404,'Missing page status');
  const html=await missing.text();
  assert(html.includes('data-interior-not-found')&&html.includes('A little out of place.'),'Friendly interior 404 missing');
- assert(html.includes('href="/offers"')&&html.includes('href="/"')&&html.includes('https://wa.me/2348101168366'),'Missing 404 recovery actions');
+ assert(html.includes('href="/offers"')&&html.includes('href="/"')&&/href="https:\/\/wa\.me\/2348101168366(?:\?|\")/.test(html),'Missing 404 recovery actions');
  assert(!html.includes('This page could not be found.'),'Generic 404 copy remains');
 }
 assert.equal((await fetch(origin+'/enquire')).status,200);
