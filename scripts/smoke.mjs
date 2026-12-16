@@ -60,8 +60,14 @@ assert(collectionsPosition>=0&&showcasePosition>collectionsPosition&&featuredPos
 const videoTag=homeHtml.match(/<video\b[^>]*\bsrc="\/videos\/(?:showroom-graded|interior-showcase)\.mp4"[^>]*>/i)?.[0];
 assert(videoTag,'Missing homepage video element');
 const overlayTag=homeHtml.match(/<div\b[^>]*\bdata-showcase-overlay[^>]*>/i)?.[0];
-assert(overlayTag&&overlayTag.includes('bg-black/65')&&overlayTag.includes('transition-none')&&overlayTag.includes('inset-0'),'Showcase overlay must be fixed at 65% across the banner');
-assert(!/hover:|gradient|opacity-/.test(overlayTag),'Showcase overlay must not animate or change on hover');
+assert(overlayTag&&overlayTag.includes('bg-black/40')&&overlayTag.includes('transition-none')&&overlayTag.includes('inset-0')&&overlayTag.includes('pointer-events-none'),'Showcase overlay must be fixed at 40% across the banner');
+assert(!/hover:|gradient|opacity-|brightness-|contrast-|saturate-|backdrop-|mix-blend-|animate-/.test(overlayTag),'Showcase overlay must not animate or change with playback or hover');
+const showcaseMediaTag=homeHtml.match(/<div\b[^>]*\bdata-showcase-media[^>]*>/i)?.[0];
+assert(showcaseMediaTag,'Missing video media layer');
+for (const tag of [showcaseMediaTag,videoTag]) {
+  const classes=tag.match(/class="([^"]*)"/)?.[1]??'';
+  assert(!/\b(?:opacity|brightness|contrast|saturate|grayscale|sepia|invert|hue-rotate|mix-blend|backdrop|animate|transition|filter)(?:-|\s|$)|hover:/.test(classes),'Showcase media must not apply brightness, opacity, or interactive filters');
+}
 assert(/\sloop(?:=""|(?=\s|>))/i.test(videoTag),'Video loop not enabled');
 assert(/\splaysinline(?:=""|(?=\s|>))/i.test(videoTag),'Inline playback not enabled');
 const mediaResponse=await fetch(origin+videoTag.match(/src="([^"]+)"/)[1],{method:'HEAD'});

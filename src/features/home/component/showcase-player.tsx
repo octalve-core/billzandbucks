@@ -52,7 +52,8 @@ export default function ShowcasePlayer({video,poster}: Props) {
           {(!video||failed)&&<Image src={poster??'/images/living.webp'} alt="" fill sizes="(min-width:1440px) 1312px,100vw" className="object-cover object-center"/>}
           {video&&!failed&&<video ref={media} src={video} poster={poster} muted loop playsInline disablePictureInPicture disableRemotePlayback preload="metadata" aria-label="BILLZ & BUCKS INTERIORS showroom showcase" className="pointer-events-none absolute inset-0 size-full object-cover object-center" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>{const el=media.current;if(el&&visible.current&&!document.hidden&&manual.current!=='pause'){el.currentTime=0;void el.play().catch(()=>setPlaying(false));}else setPlaying(false);}} onError={()=>{setFailed(true);setPlaying(false)}}/>}
         </div>
-        <div data-showcase-overlay aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-black/65 transition-none"/>
+        {/* Single, stationary black layer; playback never changes its opacity. */}
+        <div data-showcase-overlay aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-black/40 transition-none"/>
         <div className="relative z-20 w-full max-w-[560px] px-6 pt-48 pb-14 sm:px-10 sm:pb-16 lg:w-[58%] lg:px-12 lg:pt-20 lg:pb-20 xl:px-16">
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.18em] text-gold drop-shadow-md">Made for refined living</p>
           <h2 id="showcase-title" className="max-w-[440px] font-display text-[clamp(1.65rem,2.8vw,2.4rem)] leading-[1.17] tracking-tight text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)]">Discover comfort in every detail.</h2>
