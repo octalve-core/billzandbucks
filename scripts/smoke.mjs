@@ -28,14 +28,21 @@ for (const number of ['+2348101168366', '+2348080090039']) {
 }
 assert(homeHtml.includes('https://wa.me/2348101168366'), 'Primary WhatsApp link missing');
 assert(!homeHtml.includes('https://wa.me/2348080090039'), 'Unconfirmed alternate WhatsApp number');
-assert(homeHtml.includes('data-home-video-showcase'),'Missing homepage video showcase');
-const showcasePosition=homeHtml.indexOf('data-home-video-showcase');
-assert(homeHtml.indexOf('Our collections')<showcasePosition&&showcasePosition<homeHtml.indexOf('Featured furniture'),'Video showcase order');
-if(homeHtml.includes('src="/videos/showroom.mp4"')){
-  const mediaResponse=await fetch(origin+'/videos/showroom.mp4',{method:'HEAD'});
-  assert.equal(mediaResponse.status,200,'Video asset missing');
-  assert((mediaResponse.headers.get('content-type')??'').includes('video/mp4'),'Video content type');
-}
+// Use real section tags, not repeated heading text in navigation or RSC payloads.
+const sectionPosition=(marker)=>homeHtml.search(new RegExp('<section\\b[^>]*\\s'+marker+'(?:="[^"]*")?(?=\\s|>)'));
+const collectionsPosition=sectionPosition('data-home-collections');
+const showcasePosition=sectionPosition('data-home-video-showcase');
+const featuredPosition=sectionPosition('data-home-featured-products');
+assert(collectionsPosition>=0&&showcasePosition>collectionsPosition&&featuredPosition>showcasePosition,'Video showcase order');
+const videoTag=homeHtml.match(/<video\b[^>]*\bsrc="\/videos\/showroom\.mp4"[^>]*>/i)?.[0];
+assert(videoTag,'Missing homepage video element');
+assert(/\sloop(?:=""|(?=\s|>))/i.test(videoTag),'Video loop not enabled');
+assert(/\splaysinline(?:=""|(?=\s|>))/i.test(videoTag),'Inline playback not enabled');
+const mediaResponse=await fetch(origin+'/videos/showroom.mp4',{method:'HEAD'});
+assert.equal(mediaResponse.status,200,'Video asset missing');
+assert((mediaResponse.headers.get('content-type')??'').includes('video/mp4'),'Video content type');
+assert(Number(mediaResponse.headers.get('content-length'))>0,'Empty video asset');
+assert.equal((await fetch(origin+'/videos/showroom-poster.webp',{method:'HEAD'})).status,200,'Video poster missing');
 const admin = await fetch(origin+'/admin',{redirect:'manual'});
 assert([303,307,308].includes(admin.status),'Anonymous admin request must redirect');
 assert((admin.headers.get('location')??'').includes('/admin/login'));

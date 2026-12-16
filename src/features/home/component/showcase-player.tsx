@@ -19,6 +19,9 @@ export default function ShowcasePlayer({video,poster}: Props) {
     const el=media.current;
     const container=frame.current;
     if(!el||!container||!video||failed)return;
+    el.defaultMuted=true;
+    el.muted=true;
+    el.loop=true;
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
     const saveData=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData===true;
     const sync=()=>{
@@ -26,9 +29,9 @@ export default function ShowcasePlayer({video,poster}: Props) {
       void el.play().catch(()=>{});
     };
     const observer=new IntersectionObserver(([entry])=>{
-      visible.current=entry.isIntersecting&&entry.intersectionRatio>=0.35;
+      visible.current=entry.isIntersecting;
       sync();
-    },{threshold:[0,0.35]});
+    },{threshold:0});
     observer.observe(container);
     const motionChanged=()=>{if(reduced.matches)manual.current=null;sync();};
     reduced.addEventListener('change',motionChanged);
@@ -47,7 +50,7 @@ export default function ShowcasePlayer({video,poster}: Props) {
       <div ref={frame} className="relative isolate flex min-h-[470px] items-end overflow-hidden rounded-xl bg-[#1b1916] sm:min-h-[520px] lg:min-h-[500px] lg:items-center lg:rounded-2xl">
         <div className="absolute inset-x-0 top-0 -z-20 h-[72%] overflow-hidden lg:inset-y-0 lg:right-0 lg:left-auto lg:h-full lg:w-[67%]">
           {poster?<Image src={poster} alt="" fill sizes="(min-width:1024px) 66vw,100vw" className="object-cover object-center"/>:<Image src="/images/living.webp" alt="" fill sizes="(min-width:1024px) 66vw,100vw" className="object-cover object-center"/>}
-          {video&&!failed&&<video ref={media} src={video} poster={poster} muted loop playsInline preload="none" aria-label="Billz and Bucks sofa showcase" className="absolute inset-0 size-full object-cover object-center" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>setPlaying(false)} onError={()=>{setFailed(true);setPlaying(false)}}/>}
+          {video&&!failed&&<video ref={media} src={video} poster={poster} muted loop playsInline preload="none" aria-label="Billz and Bucks sofa showcase" className="absolute inset-0 size-full object-cover object-center" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>{const el=media.current;if(el&&visible.current&&!document.hidden&&manual.current!=='pause'){el.currentTime=0;void el.play().catch(()=>setPlaying(false));}else setPlaying(false);}} onError={()=>{setFailed(true);setPlaying(false)}}/>}
         </div>
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-t from-[#141312] via-[#141312]/70 to-black/5 lg:bg-gradient-to-r lg:from-[#171614] lg:via-[#171614]/90 lg:via-35% lg:to-black/10"/>
         <div className="w-full max-w-[620px] px-6 pt-48 pb-9 sm:px-10 sm:pb-12 lg:w-[52%] lg:px-12 lg:py-20 xl:px-16">
