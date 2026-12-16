@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:3000';
 const domain = 'https://billznbucks.com';
-const pages = ['/', '/about', '/collections', '/shop', '/catalog', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards', '/collections/tv-consoles', '/collections/lighting', '/collections/mirrors', '/collections/wall-art', '/collections/decor-accessories', '/collections/interior-finishes','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
+const pages = ['/', '/about', '/offers', '/collections', '/shop', '/catalog', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards', '/collections/tv-consoles', '/collections/lighting', '/collections/mirrors', '/collections/wall-art', '/collections/decor-accessories', '/collections/interior-finishes','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
 let ready = false;
 for (let i = 0; i < 60; i++) {
   try { if ((await fetch(origin)).ok) { ready = true; break; } } catch {}
@@ -46,6 +46,13 @@ assert.equal(mediaResponse.status,200,'Video asset missing');
 assert((mediaResponse.headers.get('content-type')??'').includes('video/mp4'),'Video content type');
 assert(Number(mediaResponse.headers.get('content-length'))>0,'Empty video asset');
 assert.equal((await fetch(origin+'/videos/showroom-graded-poster.webp',{method:'HEAD'})).status,200,'Video poster missing');
+const offerHtml=await (await fetch(origin+'/offers?utm_source=facebook&utm_campaign=christmas25')).text();
+assert(offerHtml.includes('data-offer-landing')&&offerHtml.includes('25% off all products'),'Offer landing missing');
+assert(offerHtml.includes('href="/enquire?product='),'Product purchase action missing');
+assert(offerHtml.includes('https://billznbucks.com/offers'),'Offer canonical missing');
+const requestHtml=await (await fetch(origin+'/enquire?product=living-01&utm_source=facebook&utm_campaign=christmas25')).text();
+assert(requestHtml.includes('Claim your 25% discount')&&requestHtml.includes('Contemporary living room set'),'Purchase request context missing');
+assert(requestHtml.includes('name="source"')&&requestHtml.includes('name="campaign"'),'Campaign form fields missing');
 const admin = await fetch(origin+'/admin',{redirect:'manual'});
 assert([303,307,308].includes(admin.status),'Anonymous admin request must redirect');
 assert((admin.headers.get('location')??'').includes('/admin/login'));

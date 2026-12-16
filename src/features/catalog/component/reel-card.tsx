@@ -1,16 +1,18 @@
 "use client";
 
+import Link from 'next/link';
+import { claimLabel,purchaseHref } from '@/lib/purchase';
 import { useState } from 'react';
 import { Instagram,MessageCircle,Share2,Check,RotateCcw } from 'lucide-react';
 import type { CatalogueReel } from '@/lib/video-catalogue';
-import { promotion,site,whatsappLink } from '@/lib/site';
+import { promotion,site } from '@/lib/site';
 import NativeVideo from './native-video';
 
 export default function ReelCard({reel}:{reel:CatalogueReel}){
  const [feedback,setFeedback]=useState('');
  const [revision,setRevision]=useState(0);
  const shareUrl=site.url+'/catalog#reel-'+reel.id;
- const enquiry=whatsappLink(`Hello BILLZ & BUCKS INTERIORS, please share the price and availability of products in this post: ${reel.url}${promotion.enabled?' I am interested in the '+promotion.percent+'% offer.':''}`);
+ const enquiry=purchaseHref({reel:reel.id});
  async function share(){
    try{
      if(navigator.share){await navigator.share({title:site.name+' — '+reel.title,url:shareUrl});return;}
@@ -25,7 +27,7 @@ export default function ReelCard({reel}:{reel:CatalogueReel}){
    <div data-reel-actions className="pointer-events-none absolute inset-x-0 bottom-0 z-20 p-3 transition-all duration-300 sm:p-4 [@media(hover:hover)]:translate-y-2 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:translate-y-0 [@media(hover:hover)]:group-focus-within:opacity-100 motion-reduce:transition-none">
      <div className="mb-2 flex items-center justify-between gap-2 text-white"><p className="truncate text-sm font-medium">{reel.title}</p>{promotion.enabled&&<span className="shrink-0 text-xs font-semibold text-gold">{promotion.percent}% OFF</span>}</div>
      <div className="pointer-events-auto grid grid-cols-[minmax(0,1fr)_44px_44px] gap-2">
-       <a href={enquiry} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-center gap-1.5 rounded-sm bg-gold px-2 text-center text-xs font-semibold text-ink hover:bg-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><MessageCircle size={15} aria-hidden="true"/> Enquire now</a>
+       <Link href={enquiry} className="flex min-h-11 items-center justify-center gap-1.5 rounded-sm bg-gold px-2 text-center text-xs font-semibold text-ink hover:bg-ivory focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><MessageCircle size={15} aria-hidden="true"/> {claimLabel}</Link>
        <button type="button" onClick={share} aria-label="Share video" className="grid min-h-11 place-items-center rounded-sm bg-white text-black hover:bg-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{feedback==='Link copied'?<Check size={17}/>:<Share2 size={17}/>}</button>
        <a href={reel.url} target="_blank" rel="noopener noreferrer" aria-label="Open original post on Instagram" className="grid min-h-11 place-items-center rounded-sm bg-black/65 text-white ring-1 ring-inset ring-white/40 hover:text-gold focus-visible:outline-2 focus-visible:outline-white"><Instagram size={17}/></a>
      </div>

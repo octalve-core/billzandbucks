@@ -1,11 +1,24 @@
-import CampaignFields from '@/features/products/component/campaign-fields';
+import Link from 'next/link';
 import { getProducts } from '@/lib/products';
 import { databaseConfigured } from '@/lib/db';
-import { whatsappLink } from '@/lib/site';
-import { submitEnquiry } from '@/lib/actions/enquiries';
-export const metadata={title:'Request a quotation',robots:{index:false,follow:true}};
+import { collections } from '@/lib/catalogue';
+import { catalogueReels } from '@/lib/video-catalogue';
+import { campaignValue } from '@/lib/campaign';
+import { promotion,site } from '@/lib/site';
+import { money } from '@/lib/money';
+import { purchaseWhatsApp,purchaseButton,secondaryButton } from '@/lib/purchase';
+import PurchaseForm from '@/features/products/component/purchase-form';
+export const metadata={title:'Request your offer',robots:{index:false,follow:true}};
 export const dynamic='force-dynamic';
-export default async function Page({searchParams}:{searchParams:Promise<{product?:string;sent?:string;error?:string;utm_source?:string;utm_campaign?:string}>}) {
- const q=await searchParams;const items=await getProducts();
- return <section className="mx-auto max-w-2xl px-5 py-14"><h1 className="font-display text-4xl">Request a quotation</h1><p className="mt-3 text-muted">Tell us what you need and our showroom team can assist.</p>{q.sent==='1'?<p className="mt-6 text-gold" role="status">Your enquiry has been recorded. You can also contact our team directly.</p>:databaseConfigured()?<form action={submitEnquiry} className="mt-8 grid gap-4"><CampaignFields source={q.utm_source??'website'} campaign={q.utm_campaign??''}/>{q.error&&<p role="alert" className="text-gold">Please check the form or try again later.</p>}<label>Name<input name="name" required maxLength={100} className="mt-1 block w-full border border-white/20 bg-panel p-3"/></label><label>Telephone<input name="phone" type="tel" required maxLength={30} className="mt-1 block w-full border border-white/20 bg-panel p-3"/></label><label>Product<select name="product" defaultValue={items.some(p=>p.id===q.product)?q.product:''} className="mt-1 block w-full border border-white/20 bg-panel p-3"><option value="">General enquiry</option>{items.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label><label>Your requirements<textarea name="message" required maxLength={1500} rows={5} className="mt-1 block w-full border border-white/20 bg-panel p-3"/></label><label className="flex gap-2 text-sm text-muted"><input type="checkbox" name="consent"/> Optional: send me future product offers. I can withdraw consent.</label><a href="/privacy" className="text-sm text-gold underline">Privacy notice</a><button className="bg-gold p-3 font-semibold text-ink">Submit enquiry</button></form>:<p className="mt-6 text-muted">Online quotation submissions are not enabled yet. Please enquire on WhatsApp.</p>}<a href={whatsappLink()} className="mt-6 inline-block text-gold underline">Contact us on WhatsApp</a></section>;
+type Query=Record<string,string|string[]|undefined>;
+const one=(v:string|string[]|undefined)=>typeof v==='string'?v:'';
+export default async function Page({searchParams}:{searchParams:Promise<Query>}){
+ const q=await searchParams,items=await getProducts(),selected=items.find(p=>p.id===one(q.product)),category=collections.find(c=>c.slug===one(q.category)),reel=catalogueReels.find(r=>r.id===one(q.reel));
+ const context=[category?.name,reel?'Video: '+reel.url:''].filter(Boolean).join(' · ');
+ const ref=/^[a-f0-9-]{36}$/i.test(one(q.ref))?one(q.ref):'';
+ const source=campaignValue(one(q.utm_source),40)||'website',campaign=campaignValue(one(q.utm_campaign));
+ return <section className="mx-auto grid max-w-[1120px] gap-8 px-5 py-12 sm:px-10 lg:grid-cols-[.8fr_1.2fr] lg:py-20">
+ <div><Link href="/offers" className="text-sm text-gold hover:underline">← Back to offers</Link><p className="mt-6 text-xs tracking-widest text-gold">{site.name}</p><h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">{promotion.enabled?`Claim your ${promotion.percent}% discount`:'Request to buy'}</h1><p className="mt-4 max-w-md text-sm leading-7 text-muted">Choose your products. Our team will confirm your final price, availability and delivery before you pay.</p>{selected&&<p className="mt-5 border border-gold/40 p-4 text-sm text-gold">{selected.name}{selected.priceKobo!=null?' · '+money(selected.priceKobo):''}</p>}<p className="mt-6 text-sm text-muted">{site.address}</p></div>
+ <div>{one(q.sent)==='1'&&ref?<div role="status" className="rounded-sm border border-gold/40 bg-panel p-6"><h2 className="font-display text-2xl">Request received</h2><p className="mt-3 text-sm leading-6 text-muted">Our showroom team can now confirm your quotation. This is not a paid order.</p><p className="mt-3 break-all text-xs text-gold">Request reference: {ref}</p><div className="mt-5 grid gap-3"><a href={purchaseWhatsApp('my submitted request '+ref)} className={purchaseButton}>Continue on WhatsApp</a><Link href="/offers" className={secondaryButton}>Continue shopping</Link></div></div>:<PurchaseForm key={selected?.id||context||'general'} items={items.map(p=>({id:p.id,name:p.name,priceLabel:p.priceKobo!=null?money(p.priceKobo)+' · confirm final offer price':'Request offer price'}))} selected={selected?.id||''} context={context} category={category?.slug||''} reel={reel?.id||''} source={source} campaign={campaign} enabled={databaseConfigured()} error={one(q.error)==='1'}/>}</div>
+ </section>
 }
