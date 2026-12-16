@@ -1,6 +1,6 @@
 import ShowcasePlayer from './showcase-player';
 
-// Both assets are committed to public/videos; no runtime filesystem dependency.
+// The original is preserved; use the exposure-corrected copy and matching first-frame poster.
 export default function VideoShowcase() {
-  return <ShowcasePlayer video="/videos/showroom.mp4" poster="/videos/showroom-poster.webp"/>;
+  return <ShowcasePlayer video="/videos/showroom-graded.mp4" poster="/videos/showroom-graded-poster.webp"/>;
 }
