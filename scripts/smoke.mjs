@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { get as httpGet } from 'node:http';
+import { get as httpsGet } from 'node:https';
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:3000';
 const domain = 'https://www.billzandbucksinteriors.com';
 const pages = ['/', '/about', '/offers', '/collections', '/shop', '/catalog', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards', '/collections/tv-consoles', '/collections/lighting', '/collections/mirrors', '/collections/wall-art', '/collections/decor-accessories', '/collections/interior-finishes','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
@@ -126,7 +128,24 @@ assert(homeHtml.includes('BILLZ &amp; BUCKS INTERIORS') || homeHtml.includes('BI
 assert(homeHtml.includes('logo-corrected.webp'),'Corrected logo missing');
 for (const path of ['/images/logo.webp', '/images/logo-corrected.webp', '/images/brand-icon.webp', '/icon.png', '/images/living.webp']) assert.equal((await fetch(origin + path)).status, 200);
 assert(!homeHtml.includes('src="/_next/image?'),'Homepage images must use direct asset URLs');
-const oldHost=await fetch(origin+'/shop?utm_source=test',{headers:{host:'billznbucks.com'},redirect:'manual'});
-assert.equal(oldHost.status,308);
-assert.equal(oldHost.headers.get('location'),'https://www.billzandbucksinteriors.com/shop?utm_source=test');
+// Fetch can replace an explicit Host header with the URL's hostname. Use a
+// raw HTTP request so the local production server sees the legacy domain.
+const redirectPath = '/shop?utm_source=test';
+const redirectUrl = new URL(origin + redirectPath);
+const requestHost = (host) => new Promise((resolve, reject) => {
+  const get = redirectUrl.protocol === 'https:' ? httpsGet : httpGet;
+  const request = get(redirectUrl, { headers: { Host: host } }, response => {
+    response.resume();
+    resolve({ status: response.statusCode, location: response.headers.location });
+  });
+  request.setTimeout(10000, () => request.destroy(new Error('Redirect check timed out: ' + host)));
+  request.on('error', reject);
+});
+for (const host of ['billznbucks.com', 'www.billznbucks.com', 'billzandbucksinteriors.com']) {
+  const oldHost = await requestHost(host);
+  assert.equal(oldHost.status, 308, 'Permanent redirect missing for ' + host);
+  assert.equal(oldHost.location, domain + redirectPath, 'Wrong redirect destination for ' + host);
+}
+const canonicalHost = await requestHost('www.billzandbucksinteriors.com');
+assert.equal(canonicalHost.status, 200, 'Canonical domain must not redirect to itself');
 console.log('HTTP smoke checks passed: public pages, SEO, images, headers, and invalid/source URLs.');
