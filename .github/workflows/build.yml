@@ -28,6 +28,8 @@ jobs:
         run: node --conditions=react-server --experimental-strip-types --test scripts/enquiry-receipt.test.mjs
       - name: Verify database record queries
         run: node --conditions=react-server --experimental-strip-types --test scripts/admin-records.test.mjs
+      - name: Verify sales and media safeguards
+        run: node --conditions=react-server --experimental-strip-types --test scripts/sales-integrity.test.mjs scripts/storage-validation.test.mjs
       - name: Check TypeScript
         run: npm run typecheck
       - name: Build production website

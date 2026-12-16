@@ -3,7 +3,8 @@ import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { imageAllowed } from '@/lib/storage';
+import { imageAllowed, validateProductImages } from '@/lib/storage';
+import { orderTransitionSql, paymentReferenceLockSql } from '@/lib/sales-statements';
 import { categorySlugs } from '@/lib/catalogue';
 const val=(f:FormData,k:string,max=200)=>String(f.get(k)??'').trim().slice(0,max);
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -18,7 +19,7 @@ export async function saveProduct(f:FormData){
  try{const raw=val(f,'price',30),amount=raw?price(raw):null;
  if(!slug.test(id)||!cats.includes(category)||!name||!description||!alt||gallery.length>8||gallery.some(x=>!imageAllowed(x)))throw new Error('Invalid product');
  const specs=Object.fromEntries(val(f,'specifications',3000).split(/\r?\n/).filter(Boolean).map(line=>{const i=line.indexOf(':');if(i<1)throw new Error('Invalid specification');return [line.slice(0,i).trim(),line.slice(i+1).trim()]}));
- if(!imageAllowed(image))throw new Error('Invalid image');
+ if(!imageAllowed(image))throw new Error('Invalid image');await validateProductImages([image,...gallery]);
  const sql=db();await sql.transaction([sql`INSERT INTO products(id,category,name,description,image,alt,gallery,specifications,price_kobo,published,featured) VALUES(${id},${category},${name},${description},${image},${alt},${JSON.stringify(gallery)}::jsonb,${JSON.stringify(specs)}::jsonb,${amount},${f.get('published')==='on'},${f.get('featured')==='on'}) ON CONFLICT(id) DO UPDATE SET category=EXCLUDED.category,name=EXCLUDED.name,description=EXCLUDED.description,image=EXCLUDED.image,alt=EXCLUDED.alt,gallery=EXCLUDED.gallery,specifications=EXCLUDED.specifications,price_kobo=EXCLUDED.price_kobo,published=EXCLUDED.published,featured=EXCLUDED.featured,updated_at=now()`,sql`INSERT INTO audit_log(action,subject) VALUES('product_saved',${id})`]);
  }catch{fail('products')}refresh(id);redirect('/admin?section=products&ok=1');
 }
@@ -39,7 +40,10 @@ export async function createQuotation(f:FormData){
 export async function createOrder(f:FormData){await requireAdmin();const id=val(f,'id');if(!uuid.test(id))fail('quotes');await db()`INSERT INTO orders(quotation_id) VALUES(${id}::uuid) ON CONFLICT(quotation_id) DO NOTHING`;redirect('/admin?section=orders&ok=1');}
 export async function updateOrder(f:FormData){
  await requireAdmin();const id=val(f,'id'),status=val(f,'status'),reference=val(f,'reference',150);if(!uuid.test(id)||!['paid','fulfilled','cancelled'].includes(status)||status==='paid'&&!reference)fail('orders');
- const rows=await db()`WITH changed AS (UPDATE orders SET status=${status},payment_reference=CASE WHEN ${status}='paid' THEN ${reference} ELSE payment_reference END,paid_at=CASE WHEN ${status}='paid' THEN now() ELSE paid_at END,fulfilled_at=CASE WHEN ${status}='fulfilled' THEN now() ELSE fulfilled_at END WHERE id=${id}::uuid AND ((status='pending' AND ${status} IN ('paid','cancelled')) OR (status='paid' AND ${status}='fulfilled')) RETURNING quotation_id), lead_update AS(UPDATE enquiries SET status='won',updated_at=now() WHERE ${status}='paid' AND id IN (SELECT enquiry_id FROM quotations WHERE id IN (SELECT quotation_id FROM changed))), audit AS (INSERT INTO audit_log(action,subject) SELECT ${'order_'+status},${id} FROM changed) SELECT * FROM changed`;
- if(!rows.length)fail('orders');redirect('/admin?section=orders&ok=1');
+ try{
+ const sql=db();const statement=sql.query(orderTransitionSql,[id,status,reference]);
+ const results=await sql.transaction(status==='paid'?[sql.query(paymentReferenceLockSql,[reference]),statement]:[statement],{isolationLevel:'ReadCommitted'});
+ if(!results.at(-1)?.length)throw new Error('Order transition rejected');
+ }catch{fail('orders')}redirect('/admin?section=orders&ok=1');
 }
 export async function updateCustomer(f:FormData){await requireAdmin();const id=val(f,'id'),note=val(f,'note',1000),revoke=f.get('revoke')==='on',confirm=f.get('confirm')==='on';if(!uuid.test(id))fail('customers');await db()`UPDATE customers SET loyalty_note=${note},marketing_consent=CASE WHEN ${revoke} THEN false WHEN ${confirm} AND EXISTS(SELECT 1 FROM enquiries WHERE customer_id=${id}::uuid AND marketing_requested) THEN true ELSE marketing_consent END,consent_updated_at=CASE WHEN ${revoke} OR (${confirm} AND EXISTS(SELECT 1 FROM enquiries WHERE customer_id=${id}::uuid AND marketing_requested)) THEN now() ELSE consent_updated_at END WHERE id=${id}::uuid`;redirect('/admin?section=customers&ok=1');}
