@@ -6,6 +6,7 @@ import { promotion } from '@/lib/site';
 import { collections } from '@/lib/catalogue';
 import { catalogueReels } from '@/lib/video-catalogue';
 import { createHmac } from 'node:crypto';
+import { signEnquiryReceipt } from '@/lib/enquiry-receipt';
 export async function submitEnquiry(form:FormData){
  if(!databaseConfigured())redirect('/enquire?error=1');
  const name=String(form.get('name')??'').trim().slice(0,100), details=String(form.get('message')??'').trim().slice(0,1200);
@@ -30,5 +31,7 @@ export async function submitEnquiry(form:FormData){
  }}
  }catch{ /* Show a retry option if the database is unavailable. */ }
  if(!reference)redirect('/enquire?'+retry.toString());
- redirect('/enquire?'+new URLSearchParams({sent:'1',ref:reference,utm_source:source,utm_campaign:campaign}).toString());
+ const receipt=signEnquiryReceipt(reference);
+ if(!receipt)redirect('/enquire?'+retry.toString());
+ redirect('/enquire?'+new URLSearchParams({sent:'1',ref:reference,receipt,utm_source:source,utm_campaign:campaign}).toString());
 }

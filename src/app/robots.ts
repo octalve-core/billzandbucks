@@ -5,8 +5,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: ['/admin', '/api/'] },
-      { userAgent: 'AdsBot-Google', allow: '/' },
-      { userAgent: 'AdsBot-Google-Mobile', allow: '/' },
+      { userAgent: 'AdsBot-Google', allow: '/', disallow: ['/admin', '/api/'] },
+      { userAgent: 'AdsBot-Google-Mobile', allow: '/', disallow: ['/admin', '/api/'] },
     ],
     sitemap: `${site.url}/sitemap.xml`,
   };

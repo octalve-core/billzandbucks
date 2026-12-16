@@ -24,6 +24,8 @@ jobs:
         run: npm ci --no-fund
       - name: Dependency security audit
         run: npm audit --audit-level=high
+      - name: Verify enquiry receipt security
+        run: node --conditions=react-server --experimental-strip-types --test scripts/enquiry-receipt.test.mjs
       - name: Check TypeScript
         run: npm run typecheck
       - name: Build production website

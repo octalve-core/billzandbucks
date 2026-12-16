@@ -101,6 +101,9 @@ for(const path of ['/products/unknown-product','/a-page-that-does-not-exist']){
  assert(!html.includes('This page could not be found.'),'Generic 404 copy remains');
 }
 assert.equal((await fetch(origin+'/enquire')).status,200);
+const fakeReceipt=await (await fetch(origin+'/enquire?sent=1&ref=11111111-2222-4333-8444-555555555555')).text();
+assert(!fakeReceipt.includes('>Request received<'),'An unsigned URL cannot confirm a purchase request');
+assert(fakeReceipt.includes('name="phone"'),'Invalid receipt must display the enquiry form');
 const catalog=await (await fetch(origin+'/catalog')).text();
 const catalogueIds=["DTm_HcDjYD8","DREwDdmDWcr","DOQX5argoOr","DQuAGZHjR6v","DTzyvddDe3p","DRUVCNIjQWj","DgFNBCLN_6c","DeJrj8WNneN","Dd8qwvTN6H7","Dft27-yNtBc","DgkEv6Eigu6","DgZtgZCtjkM","DgM55tTNlWy","DRPVs8BDeQj"];
 let previousPosition=-1;

@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {signEnquiryReceipt,verifyEnquiryReceipt} from '../src/lib/enquiry-receipt.ts';
+const ref='11111111-2222-4333-8444-555555555555',now=1700000000;
+test('only signed, unexpired, matching enquiry receipts are valid',()=>{
+ process.env.ENQUIRY_RECEIPT_SECRET='test-only-secret-not-a-production-credential';
+ const receipt=signEnquiryReceipt(ref,now);
+ assert.ok(receipt);
+ assert.equal(verifyEnquiryReceipt(ref,receipt,now),true);
+ assert.equal(verifyEnquiryReceipt(ref,'',now),false);
+ assert.equal(verifyEnquiryReceipt('a1111111-2222-4333-8444-555555555555',receipt,now),false);
+ assert.equal(verifyEnquiryReceipt(ref,receipt.slice(0,-1)+(receipt.endsWith('0')?'1':'0'),now),false);
+ assert.equal(verifyEnquiryReceipt(ref,receipt,now+86400),false);
+ assert.equal(verifyEnquiryReceipt(ref,'NaN.'+'0'.repeat(64),now),false);
+ process.env.ENQUIRY_RECEIPT_SECRET='rotated-test-only-secret';
+ assert.equal(verifyEnquiryReceipt(ref,receipt,now),false);
+ delete process.env.ENQUIRY_RECEIPT_SECRET;
+ delete process.env.DATABASE_URL;
+ assert.equal(signEnquiryReceipt(ref,now),'');
+ assert.equal(verifyEnquiryReceipt(ref,receipt,now),false);
+});
