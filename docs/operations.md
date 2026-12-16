@@ -1,5 +1,5 @@
 # Deployment and operations
-- Dedicated Neon project: divine-shadow-94641373 (EU Central). Migrations 001–003 applied. Four original catalogue products seeded. Do not invent prices, product photos or stock.
+- Dedicated Neon project: divine-shadow-94641373 (EU Central). Migrations 001–004 applied; the production database accepts all ten interior categories. Four original catalogue products seeded. Do not invent prices, product photos or stock.
 - Set DATABASE_URL in Vercel Production from Neon Connect (pooled connection for app traffic; direct connection for migrations). Use a restricted application role with needed table privileges; keep owner credentials separate. Without DATABASE_URL the public site uses the static catalogue, admin and online quotation submission remain disabled.
 - Generate a unique password hash locally: node scripts/admin-password.mjs. Set ADMIN_PASSWORD_HASH in Vercel Production. Never commit credentials. Admin uses a single operator account, DB-backed expiring sessions, HttpOnly cookies and rate limits. Multi-staff RBAC/MFA/account recovery are future hardening requirements.
 - Vercel Blob is not used. Media uploads are disabled until optional R2 storage is connected (no additional media database migration is required for the current bucket-backed implementation). See [media storage](media-storage.md). Existing local assets remain available. No customer files in public storage.
@@ -8,3 +8,5 @@
 - Sales: record direct WhatsApp/phone enquiries; online quotation form creates a customer and lead; qualify, set follow-up, create quotation, create order, record verified payment reference, mark fulfilled. Documents are printable; no payment processor, automatic tax calculation or accounting integration.
 - Retention: identify repeat customers, follow up on outstanding enquiries, record opt-outs and after-sales notes. No automatic bulk messaging or unapproved loyalty discounts.
 - Reporting distinguishes consented page/click events, recorded enquiries, quotations and verified manual payment records. No ad spend/ROAS integration yet. Consent and data retention policies, backup/restore tests, least-privilege access, and full security and business acceptance testing required before onboarding staff.
+
+- The admin catalogue, enquiries, quotations, orders and customers share responsive searchable records with status filters and 10-record pagination; the sales screens currently load at most 200 newest records. Add server-side pagination before sales volume exceeds that limit.
