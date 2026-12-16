@@ -47,12 +47,12 @@ export default function ShowcasePlayer({video,poster}: Props) {
 
   return <section data-home-video-showcase aria-labelledby="showcase-title" className="bg-ink">
     <div className="mx-auto max-w-[1440px] px-5 pt-12 sm:px-10 sm:pt-16 lg:px-16 lg:pt-20">
-      <div ref={frame} className="relative isolate flex min-h-[470px] items-end overflow-hidden rounded-xl bg-[#1b1916] sm:min-h-[520px] lg:min-h-[500px] lg:rounded-2xl">
-        <div className="absolute inset-0 z-0 overflow-hidden">
+      <div ref={frame} className="relative isolate flex min-h-[470px] items-end overflow-hidden rounded-xl bg-black sm:min-h-[520px] lg:min-h-[500px] lg:rounded-2xl">
+        {/* Composite the entire media layer at 80% over solid black: a constant 20% black tint, independent of hover and playback. */}
+        <div data-showcase-media className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-black opacity-80 transition-none">
           {poster?<Image src={poster} alt="" fill sizes="(min-width:1440px) 1312px,100vw" className="object-cover object-center"/>:<Image src="/images/living.webp" alt="" fill sizes="(min-width:1440px) 1312px,100vw" className="object-cover object-center"/>}
           {video&&!failed&&<video ref={media} src={video} poster={poster} muted loop playsInline disablePictureInPicture disableRemotePlayback preload="none" aria-label="Billz and Bucks sofa showcase" className="pointer-events-none absolute inset-0 size-full object-cover object-center" onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)} onEnded={()=>{const el=media.current;if(el&&visible.current&&!document.hidden&&manual.current!=='pause'){el.currentTime=0;void el.play().catch(()=>setPlaying(false));}else setPlaying(false);}} onError={()=>{setFailed(true);setPlaying(false)}}/>}
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 bg-black/20"/>
         <div className="relative z-20 w-full max-w-[560px] px-6 pt-48 pb-14 sm:px-10 sm:pb-16 lg:w-[58%] lg:px-12 lg:pt-20 lg:pb-20 xl:px-16">
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-[.18em] text-gold drop-shadow-md">Made for refined living</p>
           <h2 id="showcase-title" className="max-w-[440px] font-display text-[clamp(1.65rem,2.8vw,2.4rem)] leading-[1.17] tracking-tight text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.45)]">Discover comfort in every detail.</h2>
