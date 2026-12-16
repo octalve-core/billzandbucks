@@ -21,6 +21,11 @@ for (const path of pages) {
 }
 const contactHtml = await (await fetch(origin + '/contact')).text();
 const homeHtml = await (await fetch(origin + '/')).text();
+const contactOptions=contactHtml.match(/<section\b[^>]*data-contact-options[^>]*>[\s\S]*?<\/section>/)?.[0];
+assert(contactOptions,'Contact options section missing');
+assert(!contactOptions.includes('Drip Mall')&&!contactOptions.includes('Showroom address'),'Duplicated showroom address');
+for(const number of ['+2348101168366','+2348080090039'])assert(contactOptions.includes('href="tel:'+number+'"'),'Missing direct contact option '+number);
+assert(contactOptions.includes('href="/enquire"')&&contactOptions.includes('href="/catalog"')&&contactOptions.includes('https://wa.me/2348101168366'),'Contact sales actions missing');
 const locationSection=contactHtml.match(/<section\b[^>]*data-showroom-location[^>]*>[\s\S]*?<\/section>/)?.[0];
 assert(locationSection,'Showroom location section missing');
 assert(locationSection.includes('data-showroom-photo')&&locationSection.includes('data-showroom-map'),'Missing location image or map');
