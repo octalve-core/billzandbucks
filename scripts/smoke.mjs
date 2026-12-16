@@ -84,7 +84,14 @@ const admin = await fetch(origin+'/admin',{redirect:'manual'});
 assert([303,307,308].includes(admin.status),'Anonymous admin request must redirect');
 assert((admin.headers.get('location')??'').includes('/admin/login'));
 const login=await fetch(origin+'/admin/login');assert.equal(login.status,200);assert((await login.text()).includes('Staff sign in'));
-assert.equal((await fetch(origin+'/products/unknown-product')).status,404);
+for(const path of ['/products/unknown-product','/a-page-that-does-not-exist']){
+ const missing=await fetch(origin+path);
+ assert.equal(missing.status,404,'Missing page status');
+ const html=await missing.text();
+ assert(html.includes('data-interior-not-found')&&html.includes('A little out of place.'),'Friendly interior 404 missing');
+ assert(html.includes('href="/offers"')&&html.includes('href="/"')&&html.includes('https://wa.me/2348101168366'),'Missing 404 recovery actions');
+ assert(!html.includes('This page could not be found.'),'Generic 404 copy remains');
+}
 assert.equal((await fetch(origin+'/enquire')).status,200);
 const catalog=await (await fetch(origin+'/catalog')).text();
 const catalogueIds=["DTm_HcDjYD8","DREwDdmDWcr","DOQX5argoOr","DQuAGZHjR6v","DTzyvddDe3p","DRUVCNIjQWj","DgFNBCLN_6c","DeJrj8WNneN","Dd8qwvTN6H7","Dft27-yNtBc","DgkEv6Eigu6","DgZtgZCtjkM","DgM55tTNlWy","DRPVs8BDeQj"];
