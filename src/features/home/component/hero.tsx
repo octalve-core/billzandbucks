@@ -8,7 +8,7 @@ const slides = [
   { label: 'THE BEDROOM COLLECTION', title: 'A quieter kind of luxury.', copy: 'Thoughtfully composed furniture for the most personal space in your home.', image: '/images/bedroom.webp', alt: 'Neutral bedroom with upholstered bed and coordinating furniture', href: '/collections/bedroom' },
   { label: 'THE DINING COLLECTION', title: 'Make every gathering special.', copy: 'Discover beautifully considered dining furniture for everyday moments and occasions.', image: '/images/dining-light.webp', alt: 'Elegant dining room with upholstered chairs and a pale dining table', href: '/collections/dining-room' },
 ] as const;
-const slideDuration = 4000;
+const slideDuration = 6000;
 export default function Hero() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);

@@ -22,7 +22,7 @@ for (const path of pages) {
 const contactHtml = await (await fetch(origin + '/contact')).text();
 const homeHtml = await (await fetch(origin + '/')).text();
 const heroTag=homeHtml.match(/<section\b[^>]*data-home-hero[^>]*>/)?.[0];
-assert(heroTag&&heroTag.includes('data-slide-duration="4000"'),'Homepage hero carousel configuration missing');
+assert(heroTag&&heroTag.includes('data-slide-duration="6000"'),'Homepage hero carousel configuration missing');
 assert(homeHtml.includes('aria-label="Previous slide"')&&homeHtml.includes('aria-label="Next slide"'),'Manual hero controls missing');
 const contactOptions=contactHtml.match(/<section\b[^>]*data-contact-options[^>]*>[\s\S]*?<\/section>/)?.[0];
 assert(contactOptions,'Contact options section missing');
