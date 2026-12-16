@@ -9,7 +9,15 @@ try {
 const config: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
-  images: { remotePatterns },
+  // Repository images are already compressed WebP. Serve them directly to avoid
+  // dependence on the hosting image transformation endpoint.
+  images: { remotePatterns, unoptimized: true },
+  async redirects() {
+    return ['billznbucks.com','www.billznbucks.com','billzandbucksinteriors.com'].map(host=>({
+      source:'/:path*',has:[{type:'host' as const,value:host}],
+      destination:'https://www.billzandbucksinteriors.com/:path*',permanent:true,
+    }));
+  },
   async headers() {
     return [{
       source: '/:path*',

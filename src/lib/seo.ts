@@ -11,8 +11,8 @@ export function pageMetadata({ title, description, path, image = '/images/living
     alternates: { canonical: path },
     openGraph: {
       type: 'website', locale: 'en_NG', siteName: site.name,
-      title: socialTitle, description, url: path,
-      images: [{ url: image, alt: title }],
+      title: socialTitle, description, url: new URL(path, site.url).href,
+      images: [{ url: new URL(image, site.url).href, alt: title }],
     },
     twitter: { card: 'summary_large_image', title: socialTitle, description, images: [image] },
   };
@@ -44,6 +44,8 @@ export const businessSchema = {
     addressRegion: site.region, postalCode: site.postalCode, addressCountry: site.country,
   },
   sameAs: [site.instagram, site.facebook],
+  hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`,
+  areaServed: { '@type': 'City', name: 'Abuja' },
 };
 
 export const websiteSchema = {

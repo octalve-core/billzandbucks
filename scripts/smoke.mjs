@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:3000';
-const domain = 'https://billznbucks.com';
+const domain = 'https://www.billzandbucksinteriors.com';
 const pages = ['/', '/about', '/offers', '/collections', '/shop', '/catalog', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards', '/collections/tv-consoles', '/collections/lighting', '/collections/mirrors', '/collections/wall-art', '/collections/decor-accessories', '/collections/interior-finishes','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
 let ready = false;
 for (let i = 0; i < 60; i++) {
@@ -70,7 +70,7 @@ assert.equal((await fetch(origin+'/videos/showroom-graded-poster.webp',{method:'
 const offerHtml=await (await fetch(origin+'/offers?utm_source=facebook&utm_campaign=christmas25')).text();
 assert(offerHtml.includes('data-offer-landing')&&offerHtml.includes('25% off all products'),'Offer landing missing');
 assert(offerHtml.includes('href="/enquire?product='),'Product purchase action missing');
-assert(offerHtml.includes('https://billznbucks.com/offers'),'Offer canonical missing');
+assert(offerHtml.includes('https://www.billzandbucksinteriors.com/offers'),'Offer canonical missing');
 const moreOptions=offerHtml.match(/<section\b[^>]*data-offer-more-options[^>]*>[\s\S]*?<\/section>/)?.[0];
 assert(moreOptions&&moreOptions.includes('Call now')&&moreOptions.includes('Watch product videos'),'Offer CTA missing');
 assert(moreOptions.includes('<details')&&moreOptions.includes('data-offer-call-options'),'Call selector missing');
@@ -89,7 +89,7 @@ for(const path of ['/products/unknown-product','/a-page-that-does-not-exist']){
  assert.equal(missing.status,404,'Missing page status');
  const html=await missing.text();
  assert(html.includes('data-interior-not-found')&&html.includes('A little out of place.'),'Friendly interior 404 missing');
- assert(html.includes('href="/offers"')&&html.includes('href="/"')&&/href="https:\/\/wa\.me\/2348101168366(?:\?|\")/.test(html),'Missing 404 recovery actions');
+ assert(html.includes('Shop 25% off')&&html.includes('Back to home')&&html.includes('Need help? Chat with us'),'Missing 404 recovery actions');
  assert(!html.includes('This page could not be found.'),'Generic 404 copy remains');
 }
 assert.equal((await fetch(origin+'/enquire')).status,200);
@@ -125,4 +125,8 @@ for (const path of ['/src/lib/site.ts', '/src/app/page.tsx', '/app/page.tsx', '/
 assert(homeHtml.includes('BILLZ &amp; BUCKS INTERIORS') || homeHtml.includes('BILLZ & BUCKS INTERIORS'), 'Correct brand name missing');
 assert(homeHtml.includes('logo-corrected.webp'),'Corrected logo missing');
 for (const path of ['/images/logo.webp', '/images/logo-corrected.webp', '/images/brand-icon.webp', '/icon.png', '/images/living.webp']) assert.equal((await fetch(origin + path)).status, 200);
+assert(!homeHtml.includes('src="/_next/image?'),'Homepage images must use direct asset URLs');
+const oldHost=await fetch(origin+'/shop?utm_source=test',{headers:{host:'billznbucks.com'},redirect:'manual'});
+assert.equal(oldHost.status,308);
+assert.equal(oldHost.headers.get('location'),'https://www.billzandbucksinteriors.com/shop?utm_source=test');
 console.log('HTTP smoke checks passed: public pages, SEO, images, headers, and invalid/source URLs.');

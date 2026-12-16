@@ -1,6 +1,6 @@
 export const site = {
   name: 'BILLZ & BUCKS INTERIORS',
-  url: 'https://billznbucks.com',
+  url: 'https://www.billzandbucksinteriors.com',
   phone: '+234 810 116 8366',
   alternatePhone: '+234 808 009 0039',
   whatsapp: '2348101168366',

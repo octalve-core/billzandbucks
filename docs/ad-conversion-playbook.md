@@ -2,9 +2,9 @@
 Campaign: 25% off all products (no invented expiry). Confirm genuine regular and final prices, availability, delivery and refund terms before publishing ads. No card checkout or payment provider is connected. The site supports assisted purchases: purchase request -> staff quotation -> customer approval -> verified payment -> invoice/fulfilment. A click or request is never a purchase.
 
 ## Destination URLs
-General Facebook: https://billznbucks.com/offers?utm_source=facebook&utm_medium=paid_social&utm_campaign=christmas25
-General Instagram: https://billznbucks.com/offers?utm_source=instagram&utm_medium=paid_social&utm_campaign=christmas25
-Google search: https://billznbucks.com/offers?utm_source=google&utm_medium=cpc&utm_campaign=christmas25
+General Facebook: https://www.billzandbucksinteriors.com/offers?utm_source=facebook&utm_medium=paid_social&utm_campaign=christmas25
+General Instagram: https://www.billzandbucksinteriors.com/offers?utm_source=instagram&utm_medium=paid_social&utm_campaign=christmas25
+Google search: https://www.billzandbucksinteriors.com/offers?utm_source=google&utm_medium=cpc&utm_campaign=christmas25
 Replace /offers with the exact /collections/{slug} or /products/{id} for product-specific ads; use /catalog for reel creative. Use Google Ads auto-tagging and account linkage when configured. Keep clean canonical URLs.
 Meta click-to-WhatsApp: use the confirmed business number +2348101168366 and a campaign-specific starter message. Record source and campaign in management for conversations that become leads. No ads have been launched.
 
