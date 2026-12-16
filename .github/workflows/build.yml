@@ -26,6 +26,8 @@ jobs:
         run: npm audit --audit-level=high
       - name: Verify enquiry receipt security
         run: node --conditions=react-server --experimental-strip-types --test scripts/enquiry-receipt.test.mjs
+      - name: Verify database record queries
+        run: node --conditions=react-server --experimental-strip-types --test scripts/admin-records.test.mjs
       - name: Check TypeScript
         run: npm run typecheck
       - name: Build production website

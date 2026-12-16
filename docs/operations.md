@@ -9,4 +9,4 @@
 - Retention: identify repeat customers, follow up on outstanding enquiries, record opt-outs and after-sales notes. No automatic bulk messaging or unapproved loyalty discounts.
 - Reporting distinguishes consented page/click events, recorded enquiries, quotations and verified manual payment records. No ad spend/ROAS integration yet. Consent and data retention policies, backup/restore tests, least-privilege access, and full security and business acceptance testing required before onboarding staff.
 
-- The admin catalogue, enquiries, quotations, orders and customers share responsive searchable records with status filters and 10-record pagination; the sales screens currently load at most 200 newest records. Add server-side pagination before sales volume exceeds that limit.
+- The admin catalogue, enquiries, quotations, orders and customers share responsive searchable records with status filters and 10-record pagination; the sales screens search and paginate the full database server-side, using stable creation-date and ID ordering. Only ten records are transferred per page. Very large datasets may benefit from indexed search and cursor pagination.
