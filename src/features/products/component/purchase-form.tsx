@@ -22,7 +22,7 @@ export default function PurchaseForm({items,selected,context,category,reel,sourc
   <label className="text-sm">Full name<input name="name" value={name} onChange={e=>setName(e.target.value)} autoComplete="name" required maxLength={100} className={field}/></label>
   <label className="text-sm">Phone number (WhatsApp preferred)<input name="phone" type="tel" value={phone} onChange={e=>setPhone(e.target.value)} autoComplete="tel" required maxLength={30} className={field}/></label>
   <label className="text-sm">Product<select name="product" value={product} onChange={e=>setProduct(e.target.value)} className={field}><option value="">Other products / general request</option>{items.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-  {item&&<p className="text-sm text-gold">{item.priceLabel}</p>}
+  {item?.priceLabel&&<p className="text-sm text-gold">{item.priceLabel}</p>}
   <label className="text-sm">What would you like to order? <span className="text-muted">(optional if selected above)</span><textarea name="message" value={details} onChange={e=>setDetails(e.target.value)} required={!item&&!context} maxLength={1200} rows={3} placeholder="Quantity, colour, delivery location or other requirements" className={field+' resize-y'}/></label>
   {enabled&&<label className="flex items-start gap-2 text-xs leading-5 text-muted"><input type="checkbox" name="consent" className="mt-1"/>Send me future offers (optional).</label>}
   <p className="text-xs leading-5 text-muted">By submitting, you agree that our showroom may contact you about this request. <a href="/privacy" className="underline">Privacy notice</a>.</p>

@@ -50,6 +50,12 @@ const offerHtml=await (await fetch(origin+'/offers?utm_source=facebook&utm_campa
 assert(offerHtml.includes('data-offer-landing')&&offerHtml.includes('25% off all products'),'Offer landing missing');
 assert(offerHtml.includes('href="/enquire?product='),'Product purchase action missing');
 assert(offerHtml.includes('https://billznbucks.com/offers'),'Offer canonical missing');
+const moreOptions=offerHtml.match(/<section\b[^>]*data-offer-more-options[^>]*>[\s\S]*?<\/section>/)?.[0];
+assert(moreOptions&&moreOptions.includes('Call now')&&moreOptions.includes('Watch product videos'),'Offer CTA missing');
+assert(moreOptions.includes('<details')&&moreOptions.includes('data-offer-call-options'),'Call selector missing');
+for(const number of ['+2348101168366','+2348080090039'])assert(moreOptions.includes('href="tel:'+number+'"'),'Missing direct call option: '+number);
+assert(moreOptions.includes('href="/catalog"'),'Video catalogue link missing');
+for(const html of [offerHtml,homeHtml,await(await fetch(origin+'/shop')).text(),await(await fetch(origin+'/products/living-01')).text()])assert(!html.includes('Request offer price'),'Unwanted price placeholder');
 const requestHtml=await (await fetch(origin+'/enquire?product=living-01&utm_source=facebook&utm_campaign=christmas25')).text();
 assert(requestHtml.includes('Claim your 25% discount')&&requestHtml.includes('Contemporary living room set'),'Purchase request context missing');
 assert(requestHtml.includes('name="source"')&&requestHtml.includes('name="campaign"'),'Campaign form fields missing');
