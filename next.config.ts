@@ -1,9 +1,15 @@
 import type { NextConfig } from 'next';
 
+// Only the dedicated, configured public media domain may be optimized.
+const remotePatterns: NonNullable<NonNullable<NextConfig['images']>['remotePatterns']> = [];
+try {
+ const u=new URL(process.env.R2_PUBLIC_BASE_URL??'');
+ if(u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.pathname==='/'&&!u.search&&!u.hash) remotePatterns.push({protocol:'https',hostname:u.hostname,pathname:'/products/**',search:''});
+}catch{}
 const config: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
-  images: { remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }] },
+  images: { remotePatterns },
   async headers() {
     return [{
       source: '/:path*',

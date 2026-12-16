@@ -1,6 +1,6 @@
 # Billz & Bucks Interiors
 
-Next.js App Router, strict TypeScript, Tailwind CSS v4. Public furniture catalogue and WhatsApp enquiries; no database, checkout or advertising tracker yet.
+Next.js App Router, strict TypeScript, Tailwind CSS v4. Public interior catalogue, Neon-backed assisted sales and admin, optional R2 media management. No payment gateway or external advertising tracker.
 
 ## Development
 
@@ -23,7 +23,7 @@ Only files intended for public use belong in public/. App Router exposes page an
 
 ## Deployment and SEO
 
-Import octalve-core/billzandbucks into Vercel with root ./, Next.js preset, Node 22 and production branch main. No environment variables are required. Configure billznbucks.com and redirect the www hostname to the canonical host. Preserve existing mail DNS records. Confirm HTTPS (Vercel handles transport security). Preserve public routes during redesigns.
+Import octalve-core/billzandbucks into Vercel with root ./, Next.js preset, Node 22 and production branch main. Public browsing can work without environment variables; the management portal requires DATABASE_URL and ADMIN_PASSWORD_HASH. Configure billznbucks.com and redirect the www hostname to the canonical host. Preserve existing mail DNS records. Confirm HTTPS (Vercel handles transport security). Preserve public routes during redesigns.
 
 The live routes /robots.txt and /sitemap.xml are generated automatically. Googlebot and Google AdsBot can access the public landing pages and render assets. Submit https://billznbucks.com/sitemap.xml after verifying ownership in Google Search Console. Verify FurnitureStore, WebSite and BreadcrumbList structured data with Google Rich Results Test; verify the actual business listing separately in Google Business Profile. Keep the public name, address and phone consistent. Do not add unverified reviews, stock, prices, hours or service areas to structured data.
 

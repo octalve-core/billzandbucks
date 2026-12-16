@@ -3,31 +3,22 @@ import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { put } from '@vercel/blob';
-import { randomUUID } from 'node:crypto';
+import { imageAllowed } from '@/lib/storage';
 import { categorySlugs } from '@/lib/catalogue';
 const val=(f:FormData,k:string,max=200)=>String(f.get(k)??'').trim().slice(0,max);
 const slug=/^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const cats: readonly string[]=categorySlugs;
 const price=(v:string)=>{if(!/^\d{1,9}(?:\.\d{1,2})?$/.test(v))throw new Error('Invalid price');return Math.round(Number(v)*100)};
-const imageAllowed=(v:string)=> /^\/images\/[a-zA-Z0-9/_-]+\.(webp|png|jpg|jpeg)$/.test(v)||/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\/[a-zA-Z0-9/_-]+\.(webp|png|jpg|jpeg)$/.test(v);
 function fail(section:string):never{redirect('/admin?section='+section+'&error=1')}
-async function upload(file:File){
- if(!process.env.BLOB_READ_WRITE_TOKEN||file.size>700000)throw new Error('Storage unavailable or file too large');
- const bytes=new Uint8Array(await file.arrayBuffer());
- const jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255,png=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71,webp=String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';
- const ext=jpeg?'jpg':png?'png':webp?'webp':null;if(!ext)throw new Error('Invalid image');
- return (await put('products/'+randomUUID()+'.'+ext,Buffer.from(bytes),{access:'public',contentType:jpeg?'image/jpeg':png?'image/png':'image/webp',addRandomSuffix:true})).url;
-}
-function refresh(id:string){revalidatePath('/');revalidatePath('/shop');revalidatePath('/collections/[slug]','page');revalidatePath('/products/'+id);revalidatePath('/sitemap.xml');revalidatePath('/admin');}
+function refresh(id:string){revalidatePath('/');revalidatePath('/shop');revalidatePath('/offers');revalidatePath('/collections/[slug]','page');revalidatePath('/products/'+id);revalidatePath('/sitemap.xml');revalidatePath('/admin');}
 export async function saveProduct(f:FormData){
  await requireAdmin();const id=val(f,'id',80),category=val(f,'category'),name=val(f,'name'),description=val(f,'description',2000),alt=val(f,'alt',200);
- let image=val(f,'image',500);const gallery=val(f,'gallery',5000).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- try{const raw=val(f,'price',30),amount=raw?price(raw):null;const file=f.get('photo');
+ const image=val(f,'image',500);const gallery=val(f,'gallery',5000).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ try{const raw=val(f,'price',30),amount=raw?price(raw):null;
  if(!slug.test(id)||!cats.includes(category)||!name||!description||!alt||gallery.length>8||gallery.some(x=>!imageAllowed(x)))throw new Error('Invalid product');
  const specs=Object.fromEntries(val(f,'specifications',3000).split(/\r?\n/).filter(Boolean).map(line=>{const i=line.indexOf(':');if(i<1)throw new Error('Invalid specification');return [line.slice(0,i).trim(),line.slice(i+1).trim()]}));
- if(file instanceof File&&file.size>0)image=await upload(file);if(!imageAllowed(image))throw new Error('Invalid image');
+ if(!imageAllowed(image))throw new Error('Invalid image');
  const sql=db();await sql.transaction([sql`INSERT INTO products(id,category,name,description,image,alt,gallery,specifications,price_kobo,published,featured) VALUES(${id},${category},${name},${description},${image},${alt},${JSON.stringify(gallery)}::jsonb,${JSON.stringify(specs)}::jsonb,${amount},${f.get('published')==='on'},${f.get('featured')==='on'}) ON CONFLICT(id) DO UPDATE SET category=EXCLUDED.category,name=EXCLUDED.name,description=EXCLUDED.description,image=EXCLUDED.image,alt=EXCLUDED.alt,gallery=EXCLUDED.gallery,specifications=EXCLUDED.specifications,price_kobo=EXCLUDED.price_kobo,published=EXCLUDED.published,featured=EXCLUDED.featured,updated_at=now()`,sql`INSERT INTO audit_log(action,subject) VALUES('product_saved',${id})`]);
  }catch{fail('products')}refresh(id);redirect('/admin?section=products&ok=1');
 }

@@ -1,0 +1,15 @@
+import 'server-only';
+import { S3Client,ListObjectsV2Command,PutObjectCommand,DeleteObjectCommand } from '@aws-sdk/client-s3';
+import { randomUUID } from 'node:crypto';
+import sharp from 'sharp';
+export const maxUpload=700000;
+export const storageLimit=()=>{const n=Number(process.env.R2_STORAGE_LIMIT_BYTES);return Number.isSafeInteger(n)&&n>0?Math.min(n,9000000000):9000000000};
+function publicBase(){try{const u=new URL(process.env.R2_PUBLIC_BASE_URL??'');return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&u.pathname==='/'&&!u.search&&!u.hash?u.origin:''}catch{return ''}}
+export function storageConfigured(){return Boolean(publicBase()&&process.env.R2_ACCOUNT_ID&&process.env.R2_ACCESS_KEY_ID&&process.env.R2_SECRET_ACCESS_KEY&&process.env.R2_BUCKET)}
+function client(){if(!storageConfigured())throw Error('Storage not configured');return new S3Client({region:'auto',endpoint:'https://'+process.env.R2_ACCOUNT_ID+'.r2.cloudflarestorage.com',credentials:{accessKeyId:process.env.R2_ACCESS_KEY_ID!,secretAccessKey:process.env.R2_SECRET_ACCESS_KEY!}})}
+const keyPattern=/^products\/[a-f0-9-]{36}\.webp$/;
+export function imageAllowed(v:string){return /^\/images\/[a-zA-Z0-9/_-]+\.(webp|png|jpg|jpeg)$/.test(v)||Boolean(publicBase()&&v.startsWith(publicBase()+'/')&&keyPattern.test(v.slice(publicBase().length+1)))}
+export async function inventory(){const s=client();let token:string|undefined;let bytes=0,count=0;const media:{object_key:string;url:string;filename:string;state:'ready';bytes:number}[]=[];do{const r=await s.send(new ListObjectsV2Command({Bucket:process.env.R2_BUCKET,ContinuationToken:token}));for(const o of r.Contents??[]){bytes+=o.Size??0;count++;if(o.Key&&keyPattern.test(o.Key))media.push({object_key:o.Key,url:publicBase()+'/'+o.Key,filename:o.Key.split('/')[1],state:'ready',bytes:o.Size??0})}token=r.IsTruncated?r.NextContinuationToken:undefined;if(r.IsTruncated&&!token)throw Error('Incomplete inventory')}while(token);return {bytes,count,media}}
+export async function managedMedia(){return (await inventory()).media}
+export async function uploadMedia(file:File){if(!file.size||file.size>maxUpload||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('Invalid file');const image=sharp(Buffer.from(await file.arrayBuffer()),{limitInputPixels:24000000,failOn:'error'});const meta=await image.metadata();if(!['jpeg','png','webp'].includes(meta.format??'')||(meta.pages??1)>1)throw Error('Invalid image');const data=await image.rotate().resize({width:1600,height:1600,fit:'inside',withoutEnlargement:true}).webp({quality:78}).toBuffer();if(data.length>maxUpload)throw Error('Image too large');const usage=await inventory();if(usage.bytes+data.length>storageLimit())throw Error('Storage limit');await client().send(new PutObjectCommand({Bucket:process.env.R2_BUCKET,Key:'products/'+randomUUID()+'.webp',Body:data,ContentType:'image/webp',CacheControl:'public, max-age=31536000, immutable'}))}
+export async function removeMedia(key:string){if(!keyPattern.test(key))throw Error('Invalid key');await client().send(new DeleteObjectCommand({Bucket:process.env.R2_BUCKET,Key:key}))}
