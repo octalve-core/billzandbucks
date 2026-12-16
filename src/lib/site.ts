@@ -24,4 +24,7 @@ export const navigation = [
   { label: 'Home', href: '/' }, { label: 'About us', href: '/about' }, { label: 'Collections', href: '/collections' }, { label: 'Shop', href: '/shop' }, { label: 'Catalog', href: '/catalog' }, { label: 'Contact', href: '/contact' },
 ] as const;
 export const whatsappLink = (message = 'Hello BILLZ & BUCKS INTERIORS, I would like to ask about your current offer and interior products.') => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`;
-export const mapLink = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`;
+// A known destination; Google Maps handles the visitor’s origin and navigation permissions.
+export const mapLink = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(site.address)}&travelmode=driving`;
+// Public Google Maps embed; a verified Share > Embed URL may replace it centrally.
+export const showroomMapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(site.address)}&z=16&output=embed`;

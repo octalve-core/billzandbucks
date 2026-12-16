@@ -21,6 +21,13 @@ for (const path of pages) {
 }
 const contactHtml = await (await fetch(origin + '/contact')).text();
 const homeHtml = await (await fetch(origin + '/')).text();
+const locationSection=contactHtml.match(/<section\b[^>]*data-showroom-location[^>]*>[\s\S]*?<\/section>/)?.[0];
+assert(locationSection,'Showroom location section missing');
+assert(locationSection.includes('data-showroom-photo')&&locationSection.includes('data-showroom-map'),'Missing location image or map');
+assert(locationSection.includes('https://www.google.com/maps?q=')&&locationSection.includes('output=embed')&&locationSection.includes('loading="lazy"'),'Map iframe missing or not lazy loaded');
+assert(locationSection.includes('data-showroom-directions')&&locationSection.includes('https://www.google.com/maps/dir/?api=1')&&locationSection.includes('travelmode=driving'),'Driving directions link missing');
+assert(locationSection.includes('Drip Mall')&&locationSection.includes('Aminu Kano Crescent'),'Showroom address missing');
+assert(!locationSection.includes('allow="geolocation'),'Website must not request location permission');
 for (const number of ['+2348101168366', '+2348080090039']) {
   assert(contactHtml.includes('tel:' + number), 'Missing contact telephone: ' + number);
   assert(homeHtml.includes('tel:' + number), 'Missing shared telephone: ' + number);
