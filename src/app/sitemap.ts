@@ -1,8 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { site } from '@/lib/site';
-import { collections, products } from '@/lib/catalogue';
+import { getProducts } from '@/lib/products';
+import { collections } from '@/lib/catalogue';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 60;
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const products=await getProducts();
   const url = (path: string) => new URL(path, site.url).href;
   const imageUrls = (images: string[]) => [...new Set(images)].map(url);
   return [
@@ -12,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: url('/shop'), images: imageUrls(products.map(p => p.image)) },
     { url: url('/contact') },
     { url: url('/privacy') },
+    ...products.map(p=>({url:url(`/products/${p.id}`),images:imageUrls([p.image,...(p.gallery??[])])})),
     ...collections.map(c => ({
       url: url(`/collections/${c.slug}`),
       images: imageUrls([c.image, ...products.filter(p => p.category === c.slug).map(p => p.image)]),

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:3000';
 const domain = 'https://billznbucks.com';
-const pages = ['/', '/about', '/collections', '/shop', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards'];
+const pages = ['/', '/about', '/collections', '/shop', '/contact', '/privacy', '/collections/living-room', '/collections/bedroom', '/collections/dining-room', '/collections/sideboards','/products/living-01','/products/bedroom-01','/products/dining-01','/products/storage-01'];
 let ready = false;
 for (let i = 0; i < 60; i++) {
   try { if ((await fetch(origin)).ok) { ready = true; break; } } catch {}
@@ -28,6 +28,12 @@ for (const number of ['+2348101168366', '+2348080090039']) {
 }
 assert(homeHtml.includes('https://wa.me/2348101168366'), 'Primary WhatsApp link missing');
 assert(!homeHtml.includes('https://wa.me/2348080090039'), 'Unconfirmed alternate WhatsApp number');
+const admin = await fetch(origin+'/admin',{redirect:'manual'});
+assert([303,307,308].includes(admin.status),'Anonymous admin request must redirect');
+assert((admin.headers.get('location')??'').includes('/admin/login'));
+const login=await fetch(origin+'/admin/login');assert.equal(login.status,200);assert((await login.text()).includes('Staff sign in'));
+assert.equal((await fetch(origin+'/products/unknown-product')).status,404);
+assert.equal((await fetch(origin+'/enquire')).status,200);
 const robots = await (await fetch(origin + '/robots.txt')).text();
 assert(robots.includes('AdsBot-Google-Mobile'));
 assert(robots.includes(domain + '/sitemap.xml'));

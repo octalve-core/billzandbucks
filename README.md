@@ -32,3 +32,7 @@ The live routes /robots.txt and /sitemap.xml are generated automatically. Google
 Confirm the 25% promotion, product images, descriptive catalogue names, prices/availability with the business, and test the WhatsApp destination. Check mobile navigation, promotion, catalogue, links, contact and actual deployed URL. Confirm privacy/consent requirements before installing GA4, Google Ads or Meta Pixel and revise the privacy notice; none of these trackers are installed yet. Change promotion settings in src/lib/site.ts. Google Search Console and advertising-account verification need owner access.
 
 CI runs TypeScript, production build and HTTP smoke checks. The Actions tab is the source of build status.
+
+## Catalogue and management upgrade
+
+See [deployment and operations](docs/operations.md) for database setup, staff access, image management, customer enquiries, orders and reporting. Public routes are now grouped under `src/app/(store)` without changing URLs. Admin is separate and disabled until securely configured.

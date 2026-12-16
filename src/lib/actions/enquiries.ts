@@ -1,0 +1,20 @@
+'use server';
+import { db,databaseConfigured } from '@/lib/db';
+import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
+import { createHmac } from 'node:crypto';
+export async function submitEnquiry(form:FormData){
+ if(!databaseConfigured())redirect('/enquire?error=1');
+ const name=String(form.get('name')??'').trim().slice(0,100), message=String(form.get('message')??'').trim().slice(0,1500);
+ const phone=String(form.get('phone')??'').replace(/[\s()-]/g,'').replace(/^0(?=\d{10}$)/,'+234');
+ const clean=(v:FormDataEntryValue|null,max:number)=>typeof v==='string'&&v.length<=max&&/^[a-zA-Z0-9_-]+$/.test(v)?v:'';
+ const product=clean(form.get('product'),80),source=clean(form.get('source'),60)||'website',campaign=clean(form.get('campaign'),80);
+ if(!name||!message||!/^\+?\d{7,15}$/.test(phone))redirect('/enquire?error=1');
+ const sql=db();const h=await headers();const ip=h.get('x-vercel-forwarded-for')??h.get('x-forwarded-for')??'unknown';
+ const key='enquiry:'+createHmac('sha256',process.env.DATABASE_URL!).update(ip).digest('hex');
+ const [limit]=await sql`INSERT INTO rate_limits(key,window_start,count) VALUES(${key},now(),1) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN rate_limits.window_start<now()-interval '15 minutes' THEN 1 ELSE rate_limits.count+1 END,window_start=CASE WHEN rate_limits.window_start<now()-interval '15 minutes' THEN now() ELSE rate_limits.window_start END RETURNING count`;
+ if(Number(limit.count)>10)redirect('/enquire?error=1');
+ const consent=form.get('consent')==='on';
+ await sql`WITH customer AS (INSERT INTO customers(name,phone) VALUES(${name},${phone}) ON CONFLICT(phone) DO UPDATE SET phone=EXCLUDED.phone RETURNING id) INSERT INTO enquiries(customer_id,product_id,message,source,campaign,marketing_requested) SELECT id,(SELECT id FROM products WHERE id=${product} AND published),${message},${source},${campaign},${consent} FROM customer`;
+ redirect('/enquire?sent=1');
+}

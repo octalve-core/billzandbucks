@@ -1,3 +1,4 @@
+export const revalidate = 60;
 import Home from '@/features/home/Home';
 import JsonLd from '@/components/seo/json-ld';
 import { businessSchema, websiteSchema, homeMetadata } from '@/lib/seo';

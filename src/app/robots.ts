@@ -4,7 +4,7 @@ import { site } from '@/lib/site';
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: '*', allow: '/' },
+      { userAgent: '*', allow: '/', disallow: ['/admin', '/api/'] },
       { userAgent: 'AdsBot-Google', allow: '/' },
       { userAgent: 'AdsBot-Google-Mobile', allow: '/' },
     ],

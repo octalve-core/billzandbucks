@@ -1,3 +1,4 @@
+export const revalidate = 60;
 import Shop from '@/features/shop/Shop';
 import { pageMetadata, breadcrumbSchema } from '@/lib/seo';
 import JsonLd from '@/components/seo/json-ld';

@@ -1,0 +1,8 @@
+import { authConfigured,isAdmin } from '@/lib/auth';
+import { login } from '@/lib/actions/auth';
+import { redirect } from 'next/navigation';
+import Link from 'next/link';
+export default async function Page({searchParams}:{searchParams:Promise<{error?:string}>}){
+ if(await isAdmin())redirect('/admin');const q=await searchParams;
+ return <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-12"><p className="text-xs font-semibold uppercase tracking-widest">Billz & Bucks Interiors</p><h1 className="mt-3 font-display text-4xl">Staff sign in</h1>{authConfigured()?<form action={login} className="mt-8 grid gap-4 rounded-lg border border-black/10 bg-white p-6">{q.error&&<p role="alert" className="text-sm text-red-700">Unable to sign in. Check credentials or try again later.</p>}<label className="text-sm">Password<input type="password" autoComplete="current-password" name="password" required maxLength={256} className="mt-2 block w-full rounded border border-black/20 p-3"/></label><button className="rounded bg-[#211e1a] p-3 font-medium text-white">Sign in</button></form>:<p className="mt-6 text-sm">Management access is not configured. Contact your website administrator.</p>}<Link href="/" className="mt-6 text-sm underline">Return to website</Link></main>
+}
