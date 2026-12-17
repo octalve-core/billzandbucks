@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
+import { parseEmail } from '../src/lib/email-address.ts';
 import { PGlite } from '@electric-sql/pglite';
 import { adminPageSize, parseRecordOptions, readAdminRecords } from '../src/lib/admin-records.ts';
 
 test('admin record queries cover the entire catalogue and sales history with safe filters', async ()=>{
  const pg=await PGlite.create();
  try {
-  for(const file of ['001_initial.sql','002_operations.sql','003_consent.sql','004_interior_categories.sql']){
+  for(const file of ['001_initial.sql','002_operations.sql','003_consent.sql','004_interior_categories.sql','006_enquiry_email.sql']){
    await pg.exec(await readFile(new URL('../database/'+file,import.meta.url),'utf8'));
   }
   // These records exist only in a disposable in-memory Postgres instance.
@@ -28,6 +29,7 @@ test('admin record queries cover the entire catalogue and sales history with saf
       CASE WHEN c.phone='fixture-1' THEN 'fixture-payment' ELSE NULL END,'2020-01-01'::timestamptz
     FROM quotations q JOIN enquiries e ON e.id=q.enquiry_id JOIN customers c ON c.id=e.customer_id WHERE c.phone<>'fixture-235';
   `);
+  await pg.exec("UPDATE enquiries SET contact_email='fixture@example.com',receipt_email_status='pending' WHERE customer_id=(SELECT id FROM customers WHERE phone='fixture-234')");
   const run=async(query,params)=>(await pg.query(query,params)).rows;
   for(const [section,total] of [['products',240],['enquiries',235],['quotes',235],['orders',234],['customers',235]]){
    const first=await readAdminRecords(run,parseRecordOptions(section));
@@ -41,6 +43,13 @@ test('admin record queries cover the entire catalogue and sales history with saf
    const matches=await readAdminRecords(run,parseRecordOptions(section,{q:section==='products'?'Fixture product 235':'Fixture customer 234'}));
    assert.equal(matches.navigation.total,1,section+' global search');
   }
+  const byEmail=await readAdminRecords(run,parseRecordOptions('enquiries',{q:'fixture@example.com'}));
+  assert.equal(byEmail.rows.length,1);
+  assert.equal(byEmail.rows[0].receipt_email_status,'pending');
+  const byCustomerEmail=await readAdminRecords(run,parseRecordOptions('customers',{q:'fixture@example.com'}));
+  assert.equal(byCustomerEmail.rows.length,1);
+  assert.equal(byCustomerEmail.rows[0].contact_email,'fixture@example.com');
+  assert.equal((await pg.query("SELECT count(*)::int AS count FROM enquiries WHERE receipt_email_status='not_requested'")).rows[0].count,234);
   const literal=await readAdminRecords(run,parseRecordOptions('products',{q:'%_'}));
   assert.equal(literal.rows.length,1);
   assert.equal(literal.rows[0].id,'fixture-literal');
@@ -61,4 +70,10 @@ test('admin record queries cover the entire catalogue and sales history with saf
   assert.equal(parseRecordOptions('orders',{page:'-5',status:'invalid'}).page,1);
   assert.equal(parseRecordOptions('orders',{status:'invalid'}).status,'');
  } finally {await pg.close();}
+});
+
+test('optional email validation rejects header injection, invalid domains and excessive length',()=>{
+ assert.equal(parseEmail(''),undefined);assert.equal(parseEmail(null),undefined);
+ assert.equal(parseEmail('  Buyer+offer@EXAMPLE.COM  '),'Buyer+offer@example.com');
+ for(const input of ['a@b','a..b@example.com','x@example.com\r\nBcc: a@example.com','not an email','x@-example.com','a'.repeat(65)+'@example.com'])assert.equal(parseEmail(input),null,input);
 });

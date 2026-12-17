@@ -1,4 +1,6 @@
 'use server';
+import { parseEmail } from '@/lib/email-address';
+import { sendEnquiryEmail } from '@/lib/enquiry-email';
 import { requireAdmin } from '@/lib/auth';
 import { db } from '@/lib/db';
 import { revalidatePath } from 'next/cache';
@@ -26,8 +28,14 @@ export async function saveProduct(f:FormData){
 export async function archiveProduct(f:FormData){await requireAdmin();const id=val(f,'id',80);if(!slug.test(id))fail('products');const sql=db();await sql.transaction([sql`UPDATE products SET published=false,featured=false,updated_at=now() WHERE id=${id}`,sql`INSERT INTO audit_log(action,subject) VALUES('product_archived',${id})`]);refresh(id);redirect('/admin?section=products&ok=1');}
 export async function recordEnquiry(f:FormData){
  await requireAdmin();const name=val(f,'name',100),phone=val(f,'phone',30).replace(/[\s()-]/g,'').replace(/^0(?=\d{10}$)/,'+234'),message=val(f,'message',1500),source=val(f,'source',60),campaign=val(f,'campaign',100);
- if(!name||!message||!/^\+?\d{7,15}$/.test(phone))fail('enquiries');
- await db()`WITH c AS(INSERT INTO customers(name,phone) VALUES(${name},${phone}) ON CONFLICT(phone) DO UPDATE SET name=EXCLUDED.name RETURNING id) INSERT INTO enquiries(customer_id,message,source,campaign) SELECT id,${message},${source||'manual'},${campaign} FROM c`;redirect('/admin?section=enquiries&ok=1');
+ const email=parseEmail(f.get('email'));
+ if(email===null||!name||!message||!/^\+?\d{7,15}$/.test(phone))fail('enquiries');
+ await db()`WITH c AS(INSERT INTO customers(name,phone) VALUES(${name},${phone}) ON CONFLICT(phone) DO UPDATE SET name=EXCLUDED.name RETURNING id) INSERT INTO enquiries(customer_id,message,source,campaign,contact_email) SELECT id,${message},${source||'manual'},${campaign},${email??null} FROM c`;redirect('/admin?section=enquiries&ok=1');
+}
+export async function retryEnquiryEmail(f:FormData){
+ await requireAdmin();const id=val(f,'id');if(!uuid.test(id))fail('enquiries');
+ if(!await sendEnquiryEmail(id,true))fail('enquiries');
+ revalidatePath('/admin');redirect('/admin?section=enquiries&ok=1');
 }
 export async function updateEnquiry(f:FormData){
  await requireAdmin();const id=val(f,'id'),status=val(f,'status'),date=val(f,'followup');if(!uuid.test(id)||!['new','qualified','quoted','won','lost'].includes(status)||date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))fail('enquiries');
