@@ -41,8 +41,8 @@ export const adminRecordQueries={
   CASE WHEN published THEN 'published' ELSE 'draft' END AS record_status,
   concat_ws(' ',id,name,category,price_kobo/100.0,CASE WHEN published THEN 'published' ELSE 'draft' END) AS search_text
   FROM products`),
- enquiries:pageQuery(`SELECT e.id,e.message,e.product_id,e.marketing_requested,e.status,e.source,e.campaign,e.next_followup,e.created_at,c.name,c.phone,
-  e.status AS record_status,concat_ws(' ',e.id,c.name,c.phone,e.status,e.source,e.campaign,e.product_id,e.next_followup,e.created_at) AS search_text
+ enquiries:pageQuery(`SELECT e.id,e.message,e.product_id,e.marketing_requested,e.status,e.source,e.campaign,e.next_followup,e.created_at,c.name,c.phone,e.contact_email,e.receipt_email_status,e.receipt_email_attempts,e.receipt_email_first_attempt_at,e.receipt_email_attempted_at,
+  e.status AS record_status,concat_ws(' ',e.id,c.name,c.phone,e.contact_email,e.status,e.source,e.campaign,e.product_id,e.next_followup,e.created_at) AS search_text
   FROM enquiries e JOIN customers c ON c.id=e.customer_id`),
  quotes:pageQuery(`SELECT q.id,q.amount_kobo,q.created_at,c.name,o.id AS order_id,
   CASE WHEN o.id IS NULL THEN 'quotation' ELSE 'ordered' END AS record_status,
@@ -51,12 +51,12 @@ export const adminRecordQueries={
  orders:pageQuery(`SELECT o.id,o.status,o.payment_reference,o.created_at,q.amount_kobo,q.id AS quote_id,c.name,
   o.status AS record_status,concat_ws(' ',o.id,q.id,c.name,c.phone,o.status,o.payment_reference,q.amount_kobo/100.0,o.created_at) AS search_text
   FROM orders o JOIN quotations q ON q.id=o.quotation_id JOIN enquiries e ON e.id=q.enquiry_id JOIN customers c ON c.id=e.customer_id`),
- customers:pageQuery(`SELECT c.id,c.name,c.phone,c.loyalty_note,c.marketing_consent,c.created_at,
+ customers:pageQuery(`SELECT c.id,c.name,c.phone,c.loyalty_note,c.marketing_consent,c.created_at,latest.contact_email,
   EXISTS(SELECT 1 FROM enquiries m WHERE m.customer_id=c.id AND m.marketing_requested) AS requested,
   s.purchases,s.spend,
   CASE WHEN s.purchases>1 THEN 'returning customer' WHEN s.purchases=1 THEN 'customer' ELSE 'prospect' END AS record_status,
-  concat_ws(' ',c.id,c.name,c.phone,s.purchases,s.spend/100.0,CASE WHEN c.marketing_consent THEN 'opted in' ELSE 'not opted in' END) AS search_text
-  FROM customers c CROSS JOIN LATERAL (
+  concat_ws(' ',c.id,c.name,c.phone,latest.contact_email,s.purchases,s.spend/100.0,CASE WHEN c.marketing_consent THEN 'opted in' ELSE 'not opted in' END) AS search_text
+  FROM customers c LEFT JOIN LATERAL (SELECT e.contact_email FROM enquiries e WHERE e.customer_id=c.id AND e.contact_email IS NOT NULL ORDER BY e.created_at DESC,e.id DESC LIMIT 1) latest ON true CROSS JOIN LATERAL (
    SELECT count(o.id) FILTER(WHERE o.status IN ('paid','fulfilled')) AS purchases,
    COALESCE(sum(q.amount_kobo) FILTER(WHERE o.status IN ('paid','fulfilled')),0) AS spend
    FROM enquiries e LEFT JOIN quotations q ON q.enquiry_id=e.id LEFT JOIN orders o ON o.quotation_id=q.id WHERE e.customer_id=c.id
