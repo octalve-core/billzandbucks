@@ -1,6 +1,6 @@
 # Billz & Bucks Interiors
 
-Next.js App Router, strict TypeScript, Tailwind CSS v4. Public interior catalogue, Neon-backed assisted sales and admin, optional R2 media management. No payment gateway or external advertising tracker.
+Next.js App Router, strict TypeScript, Tailwind CSS v4. Public interior catalogue, Neon-backed assisted sales and admin, optional R2 media management. No payment gateway. Consent-gated Google Tag Manager measurement is available on the public production website.
 
 ## Development
 
@@ -29,7 +29,7 @@ The live routes /robots.txt and /sitemap.xml are generated automatically. Google
 
 ## Before running ads
 
-Confirm the 25% promotion, product images, descriptive catalogue names, prices/availability with the business, and test the WhatsApp destination. Check mobile navigation, promotion, catalogue, links, contact and actual deployed URL. Confirm privacy/consent requirements before installing GA4, Google Ads or Meta Pixel and revise the privacy notice; none of these trackers are installed yet. Change promotion settings in src/lib/site.ts. Google Search Console and advertising-account verification need owner access.
+Confirm the 25% promotion, product images, descriptive catalogue names, prices/availability with the business, and test the WhatsApp destination. Check mobile navigation, promotion, catalogue, links, contact and actual deployed URL. Google Tag Manager is consent-gated; configure and verify conversion tags in the container before launching Google Ads. GA4 and Meta Pixel are not configured by this repository. See [Google Ads measurement setup](docs/google-ads-measurement.md). Change promotion settings in src/lib/site.ts. Google Search Console and advertising-account verification need owner access.
 
 CI runs TypeScript, production build and HTTP smoke checks. The Actions tab is the source of build status.
 
