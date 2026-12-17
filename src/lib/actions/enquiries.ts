@@ -1,7 +1,7 @@
 'use server';
 import { db,databaseConfigured } from '@/lib/db';
 import { redirect } from 'next/navigation';
-import { headers } from 'next/headers';
+import { cookies,headers } from 'next/headers';
 import { promotion } from '@/lib/site';
 import { collections } from '@/lib/catalogue';
 import { catalogueReels } from '@/lib/video-catalogue';
@@ -33,5 +33,7 @@ export async function submitEnquiry(form:FormData){
  if(!reference)redirect('/enquire?'+retry.toString());
  const receipt=signEnquiryReceipt(reference);
  if(!receipt)redirect('/enquire?'+retry.toString());
- redirect('/enquire?'+new URLSearchParams({sent:'1',ref:reference,receipt,utm_source:source,utm_campaign:campaign}).toString());
+ // Keep the signed receipt out of URLs that advertising tags could observe.
+ (await cookies()).set('bb_enq_'+reference,receipt,{httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax',path:'/enquire',maxAge:24*60*60});
+ redirect('/enquire?'+new URLSearchParams({sent:'1',ref:reference,utm_source:source,utm_campaign:campaign}).toString());
 }

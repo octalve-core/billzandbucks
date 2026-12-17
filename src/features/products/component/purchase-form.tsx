@@ -6,6 +6,7 @@ import { submitEnquiry } from '@/lib/actions/enquiries';
 import { promotion,whatsappLink } from '@/lib/site';
 import { purchaseButton,secondaryButton,purchaseMessage } from '@/lib/purchase';
 import { campaignReference } from '@/lib/campaign';
+import { trackGoogleContact } from '@/lib/google-ads';
 
 type Option={id:string;name:string;priceLabel:string};
 type Props={items:Option[];selected:string;context:string;category:string;reel:string;source:string;campaign:string;enabled:boolean;error:boolean};
@@ -14,7 +15,7 @@ function Submit(){const {pending}=useFormStatus();return <button type="submit" d
 export default function PurchaseForm({items,selected,context,category,reel,source,campaign,enabled,error}:Props){
  const [name,setName]=useState(''),[phone,setPhone]=useState(''),[product,setProduct]=useState(selected),[details,setDetails]=useState('');
  const item=items.find(p=>p.id===product);
- function chat(){const tags=new URLSearchParams(window.location.search);const reference=campaignReference(tags);try{if(process.env.NEXT_PUBLIC_ENABLE_FIRST_PARTY_ANALYTICS==='true'&&localStorage.getItem('bb-analytics-consent')==='yes')void fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'enquiry_click',path:'/enquire',source:tags.get('utm_source')||source,campaign:tags.get('utm_campaign')||campaign}),keepalive:true}).catch(()=>{});}catch{}const message=[purchaseMessage(item?.name||context),name.trim()?'Name: '+name.trim():'',phone.trim()?'Telephone: '+phone.trim():'',details.trim()?'Requirements: '+details.trim():'',context&&item?'Also interested in: '+context:'',reference].filter(Boolean).join('\n');window.location.assign(whatsappLink(message));}
+ function chat(){trackGoogleContact('bb_whatsapp_click');const tags=new URLSearchParams(window.location.search);const reference=campaignReference(tags);try{if(process.env.NEXT_PUBLIC_ENABLE_FIRST_PARTY_ANALYTICS==='true'&&localStorage.getItem('bb-analytics-consent')==='yes')void fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event:'enquiry_click',path:'/enquire',source:tags.get('utm_source')||source,campaign:tags.get('utm_campaign')||campaign}),keepalive:true}).catch(()=>{});}catch{}const message=[purchaseMessage(item?.name||context),name.trim()?'Name: '+name.trim():'',phone.trim()?'Telephone: '+phone.trim():'',details.trim()?'Requirements: '+details.trim():'',context&&item?'Also interested in: '+context:'',reference].filter(Boolean).join('\n');window.location.assign(whatsappLink(message));}
  return <form action={submitEnquiry} onSubmit={enabled?undefined:e=>{e.preventDefault();chat();}} className="mt-6 grid gap-4 rounded-sm border border-white/15 bg-ink p-5 sm:p-7">
   <CampaignFields source={source} campaign={campaign}/><input type="hidden" name="category" value={category}/><input type="hidden" name="reel" value={reel}/>
   {error&&<p role="alert" className="text-sm text-gold">We could not submit your request. Please try again or use WhatsApp below.</p>}
